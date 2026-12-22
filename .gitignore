@@ -1,0 +1,11 @@
+CLAUDE.md
+.claude/
+*인수인계*
+자료/
+src/shots/
+__pycache__/
+job-ledger-backup*
+*.xls
+*.xlsx
+*.csv
+src/시험자료/
