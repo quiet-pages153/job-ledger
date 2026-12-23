@@ -10,7 +10,7 @@ A=[dict(id='a',name='농협',bank='',last4='',type='bank'),dict(id='b',name='국
 N=['쿠팡','마트','네이버페이','주유소','대성자재','약국','편의점','통신비']
 X=[]
 for i in range(60):
-    o=i%4!=0;X.append(dict(id=f't{i}',acc='ab'[i%2],date='2026-12-%02d'%(28-i%28),time='',desc=(N[i%8] if o else f'손님{i%7}'),memo='',out=1000*(i+1) if o else 0,key='',apv='',cat='' if i%3==0 else (['priv','cost','buy'][i%5%3] if o else 'sale'),job='',nox=0,**{'in':0 if o else 5000*(i+1)}))
+    o=i%4!=0;X.append(dict(id=f't{i}',acc='ab'[i%2],date='2026-12-%02d'%(28-i%28),time='',desc=(N[i%8] if o else f'손님{i%7}'),memo='',out=1000*(i+1) if o else 0,key='',apv='',cat='' if i%3==0 else (['priv','cost','pur'][i%5%3] if o else 'sale'),job='',nox=0,**{'in':0 if o else 5000*(i+1)}))
 D=dict(v=1,jobs=[],accs=A,txs=X,rules={},fmts={},mine=[],set={})
 ROWS="()=>[...document.querySelectorAll('#main .tf tbody tr')].map(r=>[(r.dataset.v?'v'+r.dataset.v:'g'+r.dataset.g),Math.round(r.getBoundingClientRect().top)])"
 FOOT="()=>[...document.querySelectorAll('.rows tfoot td')].slice(0,3).map(e=>e.textContent)"
@@ -22,7 +22,7 @@ with sync_playwright() as p:
         for c in b.contexts: c.close()
         x=b.new_context(viewport=dict(width=w,height=800),offline=True).new_page();x.on('pageerror',lambda e:er.append(str(e)));x.set_default_timeout(5000);x.goto(html());x.evaluate("d=>localStorage.setItem('job-ledger-data',JSON.stringify(d))",D);x.reload();x.click('nav [data-v=tx]');return x
     for w in W:
-        for tf,cs in(('all',None),('co',['buy','cost','ins']),('priv',['priv'])):
+        for tf,cs in(('all',None),('co',['pur','buy','cost','ins']),('priv',['priv'])):
             for sk in('date','desc','cat'):
                 x=page(w);x.evaluate("([t,k])=>{tf=t;so={k,d:k==='date'?-1:1};render()}",[tf,sk]);x.wait_for_timeout(60)
                 if sk=='desc':
@@ -32,10 +32,10 @@ with sync_playwright() as p:
                 for i in(n,n+1):
                     e=Q.nth(i);e.scroll_into_view_if_needed();ids.append(e.get_attribute('data-v'));e.click()
                 if x.locator('.pkm [data-a=pkI]').count(): x.click('.pkm [data-a=pkI][data-v=o]')
-                n1=f'{w} {tf} {sk}';r0=x.evaluate(ROWS);nw='cost' if tf=='priv' else 'priv';x.click(f'.pkm [data-c={nw}]');x.wait_for_timeout(120);r1=x.evaluate(ROWS)
+                n1=f'{w} {tf} {sk}';r0=x.evaluate(ROWS);nw='pur' if tf=='priv' else 'priv';x.click(f'.pkm [data-c={nw}]');x.wait_for_timeout(120);r1=x.evaluate(ROWS)
                 eq(n1+' 줄이 그대로',[a[0] for a in r1],[a[0] for a in r0]);at=min([i for i,a in enumerate(r0) if a[0][1:] in ids],default=0);d=[abs(q[1]-a[1]) for i,(q,a) in enumerate(zip(r1,r0)) if 0<a[1]<800 and (i<=at or tf!='all')]
                 eq(n1+' 안 밀림',max(d,default=0)<=2,True);eq(n1+' 합계는 지금 구분대로',x.evaluate(FOOT),want(x,cs))
-                if tf!='all': eq(n1+' 바꿨다고 표시',('경비로 바꿈' if nw=='cost' else '개인으로 바꿈') in x.inner_text('.rows'),True)
+                if tf!='all': eq(n1+' 바꿨다고 표시',('매입으로 바꿈' if nw=='pur' else '개인으로 바꿈') in x.inner_text('.rows'),True)
                 if w==1366 and tf=='priv' and sk=='desc': x.screenshot(path=str(SHOTS/'자리지킴.png'))
                 x.locator('main [data-a=undo]').click();x.wait_for_timeout(80);eq(n1+' 되돌리기',x.evaluate(FOOT),want(x,cs))
                 if tf!='all':
@@ -51,7 +51,7 @@ with sync_playwright() as p:
         t0=x.evaluate(TOP);Q.nth(n).click();x.wait_for_timeout(60);t1=x.evaluate(TOP)
         if w>999: eq(f'{w} 미분류 고를 때 안 덮임',t1,t0)
         else: eq(f'{w} 미분류 고를 때 안 밀림',[a[1] for a in t1],[a[1] for a in t0])
-        r0=x.evaluate(ROWS);k0={a[0]:a[1] for a in r0 if 160<a[1]<700};x.locator('.pkb').last.locator('[data-c=cost]').click();x.wait_for_timeout(120)
+        r0=x.evaluate(ROWS);k0={a[0]:a[1] for a in r0 if 160<a[1]<700};x.locator('.pkb').last.locator('[data-c=pur]').click();x.wait_for_timeout(120)
         x.screenshot(path=str(SHOTS/f'미분류뒤_{w}.png'))
         # 위에서부터 쭉 나눠도 끝까지 됨
         c0=x.evaluate("S.txs.filter(t=>!t.cat).length");k=0

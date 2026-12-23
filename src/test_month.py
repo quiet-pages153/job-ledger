@@ -49,8 +49,8 @@ with sync_playwright() as p:
     while x.locator('main .act .d').count(): (ck(x.locator('main .act .d').first),x.wait_for_timeout(60),[ck(x.locator('dialog [data-y]')) for _ in range(x.locator('dialog [data-y]').count())])
     for f in FAM:
       while pick(f,'priv'): pass
-    for q in BUY: pick(q,'buy')
-    for q in COST: pick(q,'cost')
+    for q in BUY: pick(q,'pur')
+    for q in COST: pick(q,'pur')
     for w in x.locator('main tr:has(.who):has(small) .who').all_inner_texts():
       if w not in FAM: pick(w,'sale')
     for c in('sale','priv'):
@@ -59,6 +59,7 @@ with sync_playwright() as p:
     rest=[r.replace('\n',' ').replace('\t',' ')[:70] for r in x.locator('main tbody tr').all_inner_texts()]
     a=x.evaluate(f"month('2026-{m:02}')");tr=T[m][0]
     print(f'{m}월 거래 {T[m][1]}건 | 물어본 줄 {left0} | 화면 높이 {H} | 클릭 {n[0]}번 | 남은 것 {rest[:4]}')
-    for k,j in(('inn','inn'),('buy','buy'),('cost','cost'),('ins','ins'),('tithe','tpaid')):
+    tr['co']=tr['buy']+tr['cost']
+    for k,j in(('inn','inn'),('co','co'),('ins','ins'),('tithe','tpaid')):
       if tr[k]!=a[j]: print('   합계 다름',k,'정답',tr[k],'앱',a[j])
     x.screenshot(path=f'{U}{m}_끝.png',full_page=True)

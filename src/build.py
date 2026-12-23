@@ -1,6 +1,6 @@
 """python src/build.py -> 맨 위 폴더(깃허브에 올릴 파일), 자료/심플장부_vN.html(더블클릭용). 버전은 V 한 곳만 고친다."""
 import base64,pathlib,json
-V='27';APP='job-ledger'
+V='28';APP='job-ledger'
 R=pathlib.Path(__file__).resolve().parent;D=R.parent;L=R/'lib';Z=D/'자료';Z.mkdir(exist_ok=True)
 put=lambda f,t:f.write_text(t,encoding='utf-8',newline='\n')
 rd=lambda f:(R/f).read_text(encoding='utf-8')

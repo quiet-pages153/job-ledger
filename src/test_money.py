@@ -11,7 +11,7 @@ def truth(S,m):
     """앱의 계산을 쓰지 않는다. 받은 돈 = 매출로 정한 통장 줄 + 통장에 없는 손 기록"""
     T=[t for t in S['txs'] if t['date'][:7]==m];g=lambda c:sum(t['out']-t['in'] for t in T if t['cat']==c)
     ids={t['id'] for t in S['txs']};inn=-g('sale')+sum(p['amt'] for j in S['jobs'] for p in j['pays'] if p['date'][:7]==m and p['tx'] not in ids)
-    return dict(inn=inn,buy=g('buy'),exp=g('cost')+g('ins'),net=inn-g('buy')-g('cost')-g('ins'),tithe=max(0,(inn-g('buy')-g('cost'))//10),un=sum(not t['cat'] for t in T))
+    co=g('pur')+g('buy')+g('cost');return dict(inn=inn,sub=[v for v in(g('buy'),g('cost')+g('ins'),g('pur')) if v] if g('buy') or g('cost')+g('ins') else [],out=co+g('ins'),net=inn-co-g('ins'),tithe=max(0,(inn-co)//10),un=sum(not t['cat'] for t in T))
 def owe(S): return sum(max(0,j['amount']-sum(p['amt'] for p in j['pays'])) for j in S['jobs'] if j['amount'] is not None)
 def links(S):
     bad=[];P={}
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     def check():
         S=G();chk('연결 짝',links(S),[],log);chk('미수금',N(x.inner_text('#total')),owe(S),log)
         for m in('2026-10','2026-11','2026-12'):
-            T=truth(S,m);x.evaluate("m=>{tab='an';mon=m;render()}",m);q=[N(x.inner_text('.bd '+k)) for k in('.bi>b','.bo>b','[data-m=buy]','[data-m=exp]','.bn>b')];chk('정산 '+m,q,[T['inn'],T['buy']+T['exp'],T['buy'],T['exp'],T['net']],log)
+            T=truth(S,m);x.evaluate("m=>{tab='an';mon=m;render()}",m);q=[N(x.inner_text('.bd '+k)) for k in('.bi>b','.bo>b','.bn>b')]+[N(t) for t in x.locator('.bd small i').all_inner_texts()];chk('정산 '+m,q,[T['inn'],T['out'],T['net']]+T['sub'],log)
             t=x.inner_text('.bd');chk('확정 안내 '+m,f"미분류 {T['un']}건" in t,T['un']>0,log)
             x.evaluate("m=>{tab='ti';tm=m;render()}",m);chk('십일조 '+m,N(x.inner_text('#rt .t2 b')),T['tithe'],log)
     check()
