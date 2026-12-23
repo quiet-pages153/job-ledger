@@ -46,19 +46,27 @@ with sync_playwright() as p:
     def check():
         S=G();chk('연결 짝',links(S),[],log);chk('미수금',N(x.inner_text('#total')),owe(S),log)
         for m in('2026-10','2026-11','2026-12'):
-            T=truth(S,m);x.evaluate("m=>{tab='an';mon=m;render()}",m);q=[N(x.inner_text('.bd '+k)) for k in('.bi>b','.bo>b','.bn>b')]+[N(t) for t in x.locator('.bd small i').all_inner_texts()];chk('정산 '+m,q,[T['inn'],T['out'],T['net']]+T['sub'],log)
-            t=x.inner_text('.bd');chk('확정 안내 '+m,f"미분류 {T['un']}건" in t,T['un']>0,log)
+            T=truth(S,m);x.evaluate("m=>{tab='an';mon=m;render()}",m);q=[N(x.inner_text('.bd '+k)) for k in('.bi>b','.bo>b','.bn>b')]+([N(t) for t in x.locator('.bd small i').all_inner_texts()]);chk('정산 '+m,q,[T['inn'],T['out'],T['net']]+T['sub'],log)
+            t=x.inner_text('.bd');chk('확정 안내 '+m,f"안 나눈 {T['un']}건" in t,T['un']>0,log)
             x.evaluate("m=>{tab='ti';tm=m;render()}",m);chk('십일조 '+m,N(x.inner_text('#rt .t2 b')),T['tithe'],log)
     check()
     for step in range(28):
-        a=r.choice(['cat']*5+['bulk','undo','pay','why','link','unlk','detail','delpay'])
-        if a in('cat','link','bulk','why'): x.evaluate("()=>{tab='tx';tf=S.txs.some(t=>!t.cat)?'todo':'all';render()}")
-        elif a in('unlk','detail'): x.evaluate("k=>{tab='tx';tf='all';const L=S.txs.filter(t=>k?t.job:1),t=L[Math.floor(Math.random()*0)+0]||S.txs[0];mon=t.date.slice(0,7);sel.tx=t.id;render()}",a=='unlk')
+        a=r.choice(['cat']*5+['bulk','dup','undo','pay','why','link','unlk','detail','delpay'])
+        if a in('cat','link','bulk','why','dup'): x.evaluate("()=>{tab='tx';tf=S.txs.some(t=>!t.cat)?'todo':'all';render()}")
+        elif a in('unlk','detail'): x.evaluate("k=>{tab='tx';tf='all';const L=S.txs.filter(t=>k?t.job:1),t=L[0]||S.txs[0];mon=t.date.slice(0,7);render()}",a=='unlk')
         else: x.evaluate("()=>{tab='tab';render()}")
-        L={'cat':'main .act [data-a=cat]','bulk':'main [data-a=bulk]','undo':'main [data-a=undo]:not([disabled])','pay':'main [data-a=pay]','why':'main [data-a=why]','link':'#rt [data-a=link], #rt [data-a=pick]','unlk':'#rt [data-a=unlk], #rt [data-a=catR]','detail':'#rt [data-a=tx], #rt [data-a=catR]','delpay':'main .who'}[a];B=x.locator(L);n=B.count()
+        L={'cat':'.rows tbody .pk input','bulk':'.rows tbody .pk input','undo':'main [data-a=undo]:not([disabled])','pay':'main [data-a=pay]','why':'.rows tbody .pk input','dup':'main [data-a=dup]','link':'.rows tbody .who','unlk':'.rows tbody tr:has-text("작업에서 받은 돈") .who','detail':'.rows tbody .who','delpay':'main .who'}[a];B=x.locator(L);n=B.count()
         if not n: continue
         if a!='undo': x.evaluate("$('#toast').hidden=true")
         k=r.randrange(n);log.append(a+':'+B.nth(k).inner_text()[:12]);CNT[a]=CNT.get(a,0)+1;B.nth(k).click();x.wait_for_timeout(15)
+        if a in('cat','bulk','why'):
+            if a=='bulk':
+                for _ in range(3): B.nth(r.randrange(n)).click()
+                if x.locator('[data-a=pkN]').count() and r.random()<.5: x.click('[data-a=pkN]')
+            if x.locator('.pkm [data-a=pkI]').count(): x.locator('.pkm [data-a=pkI]').nth(r.randrange(2)).click()
+            Z=x.locator('.pkb [data-a=why]' if a=='why' else '.pkm [data-c]:not(:disabled)')
+            if Z.count(): m=r.randrange(Z.count());log.append(Z.nth(m).inner_text().replace('\n',''));Z.nth(m).click();x.wait_for_timeout(15)
+        if a in('link','unlk') and x.locator('dialog [data-do]').count(): Z=x.locator('dialog [data-do]');m=r.randrange(Z.count());log.append(Z.nth(m).inner_text());Z.nth(m).click();x.wait_for_timeout(15)
         if a=='delpay':
             x.locator('#rt [data-a=job]').last.click();D=x.locator('dialog [data-pd]')
             if D.count(): log.append('입금 삭제');CNT['입금 삭제']=CNT.get('입금 삭제',0)+1;D.first.click();x.wait_for_timeout(15)

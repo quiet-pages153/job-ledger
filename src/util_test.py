@@ -10,3 +10,15 @@ def fix(b,tabs=False):
     def nc(**k): c=a(**k);c.clock.set_fixed_time('2026-12-22T10:00:00+09:00');tabs or c.add_init_script(ALL);return c
     def np(**k): x=nc(**k).new_page();return x
     b.new_context,b.new_page=nc,np;return b
+# 29판 거래내역: 줄 왼쪽 네모로 고르고 목록 위 고정 줄의 단추로 나눈다
+def row(x,n,i=0): return x.locator(f'#main .rows tbody tr[data-a=pkR]:has(.who:text-is("{n}"))').nth(i)
+def pick(x,n,i=0): row(x,n,i).locator('.pk input').click()
+def bar(x,c): x.locator(f'.pkm [data-c={c}]').click();x.wait_for_timeout(60)
+def put(x,n,c,i=0): pick(x,n,i);bar(x,c)
+def puts(x,n,c): # 이름이 같은 것까지
+    pick(x,n)
+    if x.locator('[data-a=pkN]').count(): x.click('[data-a=pkN]')
+    bar(x,c)
+def why(x,n,k,i=0): pick(x,n,i);x.click('.pkb [data-a=why]');x.click(f'dialog [data-i="{k}"]');x.wait_for_timeout(60)
+def more(x,a): x.click('.mo summary');x.click(f'.mo [data-a={a}]')
+def only(x,v): x.evaluate("v=>A.tf({v})",v);x.wait_for_timeout(60)

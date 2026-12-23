@@ -16,7 +16,7 @@ with sync_playwright() as p:
     f.value.set_files(FX+'통장A.xlsx');x.wait_for_selector('[name=nm]');x.fill('[name=nm]','사업자');x.click('dialog [data-y]');x.wait_for_timeout(300);return x
   def pay(x,d): x.locator('main [data-a=pay]').first.click();x.fill('dialog input[type=date]',d);x.click('dialog button.p:text-is("저장")');x.wait_for_timeout(200)
   R12=lambda x:[x.evaluate("month('2026-12').inn"),x.inner_text('#total')]
-  sale=lambda x:(x.locator('main tr:has-text("최OO") [data-c=sale]').first.click(),x.wait_for_timeout(200))
+  sale=lambda x:(x.evaluate("pk.clear();render()"),put(x,'최OO','sale'),x.wait_for_timeout(150))
   def btn(x,s): x.locator(f'dialog button:text-is("{s}")').last.click();x.wait_for_timeout(200)
   M='2,750,000원';T='최가게',2750000
   for d in('2026-12-11','2026-12-22'):
@@ -31,9 +31,9 @@ with sync_playwright() as p:
   x=start([T,('이가게',2750000)]);sale(x);btn(x,'작업 고르기');x.locator('dialog [data-j]').first.click();x.wait_for_timeout(200);eq('같은 금액 둘 중 고르기',R12(x),[2750000,M])
   x=start([('먼가게',990000)]);sale(x);eq('맞는 작업 없으면 안 물음',[x.locator('dialog').count()]+R12(x),[0,2750000,'990,000원'])
   # 자세히 고치는 창
-  x=start([T],'2026-12-11');x.locator('main tr:has-text("최OO") .who').first.click();x.click('#rt [data-a=tx]');x.select_option('#c','sale');btn(x,'저장');btn(x,'취소');eq('자세히 창 취소',R12(x),[2750000,'0원']);btn(x,'저장');btn(x,'같은 돈입니다');eq('자세히 창 연결',R12(x),[2750000,'0원'])
+  x=start([T],'2026-12-11');row(x,'최OO').locator('.who').click();x.select_option('#c','sale');btn(x,'저장');btn(x,'취소');eq('자세히 창 취소',R12(x),[2750000,'0원']);btn(x,'저장');btn(x,'같은 돈입니다');eq('자세히 창 연결',R12(x),[2750000,'0원'])
   # 확정 전 안내
-  eq('확정 전 안내','확정 전' in x.inner_text('.bd'),True);x.evaluate("S.txs.forEach(t=>t.cat=t.cat||'priv');render()");eq('다 나누면 안내 없음',['아직 확정' in x.inner_text('.bd'),'모두 분류함' in x.inner_text('.bd')],[False,True])
+  eq('확정 전 안내','건은 빠진 금액' in x.inner_text('.bd'),True);x.evaluate("S.txs.forEach(t=>t.cat=t.cat||'priv');render()");eq('다 나누면 안내 없음','빠진 금액' in x.inner_text('.bd'),False)
   # 계좌번호가 없는 엑셀을 겹치게 넣기
   import openpyxl
   def bk(f,rows):
