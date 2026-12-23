@@ -26,13 +26,13 @@ def make(m):
         R.sort();b=20000000;w=openpyxl.Workbook();s=w.active;s.append(['계좌번호',no]);s.append(['거래일시','적요','기재내용','출금금액','입금금액','거래후잔액'])
         for t,n,k,i,o in R: b+=i-o;s.append([t,k,n,o,i,b])
         w.save(f)
-    bank(A,f'{U}A{m}.xlsx','국민은행 123-45-671111');bank(B,f'{U}B{m}.xlsx','신한은행 110-22-332222')
+    bank(A,f'{U}A{m}.xlsx','국민은행 123-45-671111');bank(B,f'{U}B{m}.xlsx','기업은행 110-22-332222')
     w=openpyxl.Workbook();s=w.active;s.append(['롯데카드','카드번호 5310-****-****-3333']);s.append(['이용일','승인번호','가맹점명','이용금액','취소여부'])
     for i,(t,n,k,_,o) in enumerate(sorted(C)): s.append([t[:10],f'{m}{i:05}',n,o,''])
     w.save(f'{U}C{m}.xlsx');return tr,len(A)+len(B)+len(C)
 T={m:make(m) for m in(10,11,12)}
 with sync_playwright() as p:
-  b=fix(p.chromium.launch());x=b.new_page(viewport=dict(width=1897,height=912));x.set_default_timeout(6000);x.on('pageerror',lambda e:print('오류',e));x.goto(F);n=[0]
+  b=fix(p.chromium.launch(),old=True);x=b.new_page(viewport=dict(width=1897,height=912));x.set_default_timeout(6000);x.on('pageerror',lambda e:print('오류',e));x.goto(F);n=[0]
   def ck(l): l.click();n[0]+=1;x.wait_for_timeout(30)
   def pick(name,c):
       l=x.locator(f'main tr[data-a=pkR]:has(.who:text-is("{name}")):has(.c0)')

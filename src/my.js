@@ -43,7 +43,7 @@ function voids(){const V=new Set(),I=S.txs.filter(t=>t.mo>1&&t.out>0);if(I.lengt
 function bills(t,p){if(!p||p.chk)return[];let m=t.date.slice(0,7);while(cut(p,m)<t.date)m=mv(m,1);const v=t.out-t.in,n=t.mo>1&&v>0?t.mo:1,b=Math.floor(v/n);return Array.from({length:n},(_,i)=>({m:mv(m,i),v:i||n===1?(n===1?v:b):v-b*(n-1)}))}
 const nextDue=p=>{let m=thisM();while(mday(m,p.d)<today())m=mv(m,1);return m};
 function cardBill(a){const p=a.pay,m=nextDue(p),r={a,m,due:mday(m,p.d),to:cut(p,m),biz:0,priv:0,etc:0};const f=new Date(cut(p,mv(m,-1))+'T12:00');f.setDate(f.getDate()+1);r.from=ymd(f);const V=voids();
-  for(const t of S.txs)if(t.acc===a.id&&!V.has(t.id))for(const b of bills(t,p))if(b.m===m)r[t.cat==='priv'?'priv':!t.cat||t.cat==='skip'?'etc':'biz']+=b.v;r.sum=r.biz+r.priv+r.etc;return r}
+  for(const t of S.txs)if(t.acc===a.id&&!V.has(t.id))for(const b of bills(t,p))if(b.m===m)r[t.cat==='priv'?'priv':!t.cat||isNo(t.cat)?'etc':'biz']+=b.v;r.sum=r.biz+r.priv+r.etc;return r}
 /* 카드 할부로 산 개인 물건: 엑셀에서 저절로 나온다 */
 function cardInst(){const P=Object.fromEntries(cards().map(a=>[a.id,a.pay])),V=voids();return S.txs.filter(t=>t.mo>1&&!V.has(t.id)&&t.cat==='priv'&&t.out-t.in>0&&P[t.acc]&&!P[t.acc].chk).map(t=>{const p=P[t.acc],B=bills(t,p).map(b=>({...b,d:mday(b.m,p.d)})),L=B.filter(b=>b.d>=today());return{t,B,n:t.mo,p:B.length-L.length,rest:sum(L,b=>b.v),next:L[0]?.v||0,end:B[B.length-1].m}})}
 const decY=(y,cap='9999',net)=>sum(mk('loan'),x=>{const q=loanY(x,y,cap);return q.dec-(net?q.inc:0)})+sum(mk('inst'),x=>instY(x,y,cap))+sum(cardInst(),c=>sum(c.B.filter(b=>b.d<today()&&b.d<=cap&&b.d.startsWith(y+'-')),b=>b.v));

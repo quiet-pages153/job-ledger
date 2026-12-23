@@ -9,7 +9,7 @@ def eq(n,a,b):
 F=html();SH=str(SHOTS/'g_')
 PASTE="""([r,c,t])=>{const x=document.querySelector('.xg tbody').rows[r].cells[c+1].firstElementChild;x.focus();const d=new DataTransfer();d.setData('text/plain',t);x.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}"""
 with sync_playwright() as p:
-  b=fix(p.chromium.launch());er=[]
+  b=fix(p.chromium.launch(),old=True);er=[]
   def page(w=1440,h=900,d=None):
     x=b.new_context(viewport=dict(width=w,height=h),offline=True).new_page();x.set_default_timeout(5000);x.on('pageerror',lambda e:er.append(str(e)));x.goto(F)
     if d: x.evaluate("d=>localStorage.setItem('job-ledger-data',d)",json.dumps(d));x.reload()
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     txs=[tx(1,'b','02','하나아크릴',100000),tx(2,'b','03','한국전력공사',50000),tx(3,'c','04','GS25 성수',7000),tx(4,'c','05','GS25 성수',3000),tx(5,'b','06','롯데카드',200000),tx(6,'b','06','현대카드',90000),tx(7,'c','07','쿠팡',30000),tx(8,'b','08','(주)소담카페',0,420000),tx(9,'b','09','김대표',500000),tx(10,'e','09','김대표',0,500000),tx(11,'b','10','모르는손님',0,420000),tx(12,'b','11','은혜교회',70000),tx(13,'b','12','국민건강보험',60000),tx(14,'b','13','약국 간판',10000)])
   x=page(d=g);x.click('nav [data-v=tx]');only(x,'todo');x.click('[data-a=dup]');eq('두 번 센 돈 먼저',sorted(x.locator('dialog label b').all_inner_texts()),['12월 6일 롯데카드','12월 9일 김대표']);x.click('dialog [data-y]');x.wait_for_timeout(100);eq('추천 단추',x.inner_text('.gsn b'),'7건');x.click('[data-a=guess]');x.locator('.gl label:has-text("한국전력공사") input').click();eq('체크를 빼면 줄어듦',x.inner_text('dialog [data-y]'),'6건 넣기');x.screenshot(path=SH+'3.png');x.click('dialog [data-y]');x.wait_for_timeout(100)
   eq('추천 결과',{t['id']:t['cat'] for t in S(x)['txs']},dict(g1='buy',g2='',g3='priv',g4='priv',g5='skip',g6='',g7='',g8='sale',g9='skip',g10='skip',g11='',g12='tithe',g13='ins',g14=''))
-  eq('추천 뒤 금액',[x.inner_text('#total'),x.evaluate("(a=>[a.inn,a.buy,a.exp,a.tpaid])(month('2026-12'))"),x.inner_text('.um')],['0원',[420000,100000,60000,70000],'추천 6건을 넣었습니다']);x.locator('h1').click();K(x,'Control+z');x.wait_for_timeout(60);eq('추천도 한 번에 되돌림',[sum(not t['cat'] for t in S(x)['txs']),S(x)['rules'],x.inner_text('#total')],[11,{'out|롯데카드':'skip'},'420,000원'])
+  eq('추천 뒤 금액',[x.inner_text('#total'),x.evaluate("(a=>[a.inn,a.buy,a.exp,a.tpaid])(month('2026-12'))"),x.inner_text('.um')],['0원',[420000,100000,60000,70000],'추천 6건을 넣었습니다']);x.locator('h1').click();K(x,'Control+z');x.wait_for_timeout(60);eq('추천도 한 번에 되돌림',[sum(not t['cat'] for t in S(x)['txs']),S(x)['rules'],x.inner_text('#total')],[11,{},'420,000원'])
   for w in(360,1100):
     for z in(1,1.3,1.6):
       x=page(d=g);x.set_viewport_size(dict(width=w,height=780));x.evaluate("z=>{S.set.size=z;render()}",z);x.click('nav [data-v=tx]');only(x,'todo');x.click('[data-a=dup]');x.click('dialog [data-y]');x.wait_for_timeout(80);x.click('[data-a=guess]')
@@ -90,7 +90,7 @@ with sync_playwright() as p:
   # 저절로 연결하면 안 되는 때
   for nm,jobs,dp,rl in(('받을 돈보다 많음',[dict(client='가',payer='최영수',amount=100000)],[('05','최영수',100001)],{}),('같은 이름 작업 둘',[dict(client='가',payer='최영수',amount=300000),dict(client='나',payer='최영수',amount=400000)],[('05','최영수',100000)],{}),('비슷한 이름',[dict(client='가',payer='최영',amount=300000)],[('05','최영수',100000)],{}),('적어 둔 입금과 같은 금액',[dict(client='가',payer='최영수',amount=300000,pays=[dict(id='q',date='2026-12-04',amt=100000,tx='')])],[('05','최영수',100000)],{}),('금액 미정',[dict(client='가',payer='최영수',amount=None)],[('05','최영수',100000)],{}),('훨씬 전 입금',[dict(client='가',payer='최영수',amount=300000,site='2027-06-01',created='2027-05-01')],[('05','최영수',100000)],{}),('거래처명만 같음',[dict(client='최영수',amount=300000)],[('05','최영수',100000)],{})):
     x=page(d=seed(jobs,rules=rl));imp(dep('국민_b.xlsx',dp));eq('안 연결: '+nm,[t[2:] for t in st(x)],[['','']])
-  x=page(d=seed([dict(client='가',payer='최영수',amount=300000)],rules={'in|최영수':'skip'}));imp(dep('국민_b.xlsx',[('05','최영수',100000)]));eq('매출 아님으로 정한 이름은 그대로',st(x)[0][2:],['skip',''])
+  x=page(d=seed([dict(client='가',payer='최영수',amount=300000)],rules={'in|최영수':'skip'}));imp(dep('국민_b.xlsx',[('05','최영수',100000)]));eq('매출 아님으로 정한 이름은 그대로 두고 물음',st(x)[0][2:],['',''])
   x=page(d=seed([dict(client='가',payer='최영수',amount=300000),dict(client='나',payer='최영수',amount=400000)]));imp(dep('국민_c.xlsx',[('05','최영수',400000)]));eq('같은 이름이면 금액이 딱 맞는 것',st(x)[0][2:],['sale','p1'])
   # 통장을 먼저 넣고 작업을 나중에 적어도, 한 번 맞다고 하면 다음부터
   x=page(d=seed([]));imp(dep('국민_d.xlsx',[('05','최영수',100000)]));x.click('nav [data-v=tab]');x.locator('main [data-a=new]').first.click();x.fill('[name=client]','가게');x.fill('[name=amount]','300000');x.fill('[name=payer]','최영수');x.click('dialog form button.p');x.wait_for_timeout(100);eq('작업을 나중에',[st(x)[0][2],x.inner_text('#total'),x.inner_text('.um')],['sale','200,000원','가게 작업을 등록했습니다. 통장 입금 1건을 연결했습니다'])

@@ -5,7 +5,7 @@ R=[0,0]
 def eq(n,a,b):
     ok=a==b;R[0 if ok else 1]+=1
     if not ok: print('실패',n,'| 결과',a,'| 기대',b)
-A=[dict(id='a',name='농협',bank='농협',last4='',type='bank'),dict(id='b',name='생활비',bank='국민은행',last4='',type='bank'),dict(id='s',name='롯데 회사',bank='',last4='1111',type='card'),dict(id='n',name='KB기업',bank='',last4='2222',type='card')]
+A=[dict(id='a',name='새마을금고',bank='새마을금고',last4='',type='bank'),dict(id='b',name='생활비',bank='국민은행',last4='',type='bank'),dict(id='s',name='롯데 회사',bank='',last4='1111',type='card'),dict(id='n',name='KB기업',bank='',last4='2222',type='card')]
 def T(i,name,d,inn=0,out=0,cat='',acc='a',tm='',memo='',**k): return dict({'id':i,'acc':acc,'date':f'2026-12-{d:02d}','time':tm,'desc':name,'memo':memo,'in':inn,'out':out,'key':'','apv':'','cat':cat,'job':'','nox':0},**k)
 def D(txs,**k): return dict(dict(v=1,jobs=[],accs=A,txs=txs,rules={},fmts={},mine=[],set={}),**k)
 SPEND="()=>sum(spend('2026-12'),spv)"
@@ -21,9 +21,9 @@ with sync_playwright() as p:
        T('k1','롯데카드',10,0,500000,'priv'),                      # 카드 엑셀이 있으니 물음
        T('k2','KB기업카드',10,0,200000,'priv'),                    # 은행 기업카드도 알아봄
        T('k3','우리카드',10,0,90000,'priv'),                       # 엑셀이 없으니 안 물음
-       T('m1','홍길동',11,0,300000,'priv','a','10:00'),T('m2','홍길동',11,300000,0,'priv','b','10:00'),
+       T('m1','홍길동',11,0,300000,'priv','a','10:00'),T('m2','홍길동',11,300000,0,'priv','b','10:02'),
        T('m3','홍길동',11,300000,0,'priv','b','15:00'),           # 짝은 시각이 가까운 하나만
-       T('p1','홍길동',12,0,800000,'priv','a','09:00','롯데카드값'),T('p2','홍길동',12,800000,0,'priv','b','09:00'), # 적요에 카드 이름이 있어도 옮긴 돈
+       T('p1','홍길동',12,0,800000,'priv','a','09:00','롯데카드값'),T('p2','홍길동',12,800000,0,'priv','b','09:01'), # 적요에 카드 이름이 있어도 옮긴 돈
        T('r0','롯데카드',13,0,70000,'priv'),T('r1','롯데카드',14,70000,0,'buy'),   # 낸 것과 같은 금액이 돌아옴
        T('r2','롯데카드',15,55000,0,''),                           # 손님 카드값일 수 있어 체크 안 함
        T('r3','롯데카드',16,99000,0,'sale'),                       # 매출로 정했으면 안 물음

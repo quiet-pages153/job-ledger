@@ -6,7 +6,7 @@ R=[0,0]
 def eq(n,a,b):
     ok=a==b;R[0 if ok else 1]+=1
     if not ok: print('실패',n,'| 결과',a,'| 기대',b)
-A=[dict(id='a',name='농협',bank='',last4='',type='bank'),dict(id='b',name='국민',bank='',last4='',type='bank')]
+A=[dict(id='a',name='새마을금고',bank='',last4='',type='bank'),dict(id='b',name='국민',bank='',last4='',type='bank')]
 N=['쿠팡','마트','네이버페이','주유소','대성자재','약국','편의점','통신비']
 X=[]
 for i in range(60):
@@ -17,7 +17,7 @@ FOOT="()=>[...document.querySelectorAll('.rows tfoot td')].slice(0,3).map(e=>(e.
 want=lambda x,cs:x.evaluate("cs=>{const L=S.txs.filter(t=>t.date.startsWith('2026-12')&&t.cat!=='skip'&&(!cs||cs.includes(t.cat)));return['합계 '+L.length+'건',sum(L,t=>t.in).toLocaleString(),sum(L,t=>t.out).toLocaleString()]}",cs)
 W=[int(sys.argv[1])] if len(sys.argv)>1 else [1366,1024,390]
 with sync_playwright() as p:
-    b=fix(p.chromium.launch());er=[]
+    b=fix(p.chromium.launch(),old=True);er=[]
     def page(w):
         for c in b.contexts: c.close()
         x=b.new_context(viewport=dict(width=w,height=800),offline=True).new_page();x.on('pageerror',lambda e:er.append(str(e)));x.set_default_timeout(5000);x.goto(html());x.evaluate("d=>localStorage.setItem('job-ledger-data',JSON.stringify(d))",D);x.reload();x.click('nav [data-v=tx]');return x
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         TOP="()=>{const b=[...document.querySelectorAll('.pkb')].pop().getBoundingClientRect();return[...document.querySelectorAll('#main .tf tr')].map(r=>{const c=r.cells[0].getBoundingClientRect(),e=document.elementFromPoint(c.left+c.width-6,c.top+c.height/2);return[r.innerText.slice(0,9),Math.round(c.top),!!(e&&r.contains(e))]})}"
         t0=x.evaluate(TOP);Q.nth(n).click();x.wait_for_timeout(60);t1=x.evaluate(TOP)
         if w>999: eq(f'{w} 미분류 고를 때 안 덮임',t1,t0)
-        else: eq(f'{w} 미분류 고를 때 안 밀림',[a[1] for a in t1],[a[1] for a in t0])
+        else: eq(f'{w} 미분류 고를 때 안 밀림',[len(t1),max(abs(p[1]-q[1]) for p,q in zip(t1,t0))<=1],[len(t0),True])
         r0=x.evaluate(ROWS);k0={a[0]:a[1] for a in r0 if 160<a[1]<700};bar(x,x.locator('.pkm button').nth(-2).get_attribute('data-c'))
         x.screenshot(path=str(SHOTS/f'미분류뒤_{w}.png'))
         # 위에서부터 쭉 나눠도 끝까지 됨

@@ -2,7 +2,7 @@
  "id": "/job-ledger/",
  "name": "심플장부",
  "short_name": "심플장부",
- "description": "매출 정산과 미수금 관리",
+ "description": "들어온 돈과 나간 돈, 사업 순수익",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",

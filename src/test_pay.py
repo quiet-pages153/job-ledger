@@ -6,7 +6,7 @@ def eq(n,a,b):
     R[a!=b]+=1
     if a!=b: print('실패',n,'| 결과',a,'| 기대',b)
 with sync_playwright() as p:
-  b=fix(p.chromium.launch());er=[]
+  b=fix(p.chromium.launch(),old=True);er=[]
   def start(jobs,hand='',w=1440):
     c=b.new_context(viewport=dict(width=w,height=900),offline=True);x=c.new_page();x.set_default_timeout(6000);x.on('pageerror',lambda e:er.append(str(e)));x.goto(F)
     for n,a in jobs:

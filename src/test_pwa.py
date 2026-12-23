@@ -18,7 +18,7 @@ def newver():
         t=(A/f).read_text(encoding='utf-8');t=t.replace(f"APP_V='{V}'",f"APP_V='{N}'").replace(f"-v{V}'",f"-v{N}'").replace(f'"version": "{V}"',f'"version": "{N}"');(A/f).write_text(t,encoding='utf-8')
 D="localStorage.getItem('job-ledger-data')"
 with sync_playwright() as p:
-  b=fix(p.chromium.launch());er=[]
+  b=fix(p.chromium.launch(),old=True);er=[]
   def ctx(**k):
     c=b.new_context(viewport=dict(width=1905,height=912),**k);return c
   def opn(c,u=U):

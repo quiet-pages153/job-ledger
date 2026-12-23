@@ -61,7 +61,7 @@ def make(r):
         X.append(t)
     return dict(v=1,jobs=[],accs=[dict(id='b',name='통장',bank='',last4='',type='bank')]+C,txs=X,rules={},fmts={},mine=mine,set=dict(size=1,color=0,dark=0,tithe=1))
 with sync_playwright() as p:
-  b=fix(p.chromium.launch());er=[]
+  b=fix(p.chromium.launch(),old=True);er=[]
   def page(w=1440,h=900): x=b.new_context(viewport=dict(width=w,height=h),offline=True,accept_downloads=True).new_page();x.set_default_timeout(5000);x.on('pageerror',lambda e:er.append(str(e)));x.goto(F);return x
   tmpW=[]
   def tmp(*a): # 잠깐 쓰는 창. 앞의 것을 닫아 메모리가 쌓이지 않게 한다
@@ -183,12 +183,12 @@ with sync_playwright() as p:
   J=[dict(id='j',client='행복치킨',work='간판',amount=2300000,stage=2,site='2026-12-02',due='',created='2026-12-01',memo='',pays=[])]
   load(z,dict(v=1,jobs=J,accs=[dict(id='c',name='통장',bank='',last4='',type='bank'),dict(id='k',name='카드',bank='',last4='',type='card')],rules={},fmts={},mine=[],set={},txs=[T('1','행복치킨',2300000,0),T('2','모르는손님',500000,0),T('3','친구',70000,0),T('4','가게',0,10000),T('5','가게',0,20000),T('6','전기',0,30000),T('7','마트',0,40000),T('8','건강공단',0,50000),T('9','옮김',0,60000),T('a','카드환불',9000,0,acc='k')]))
   z.click('nav [data-v=tx]');only(z,'todo');w=lambda:z.wait_for_timeout(120);C=lambda:{t['id']:t['cat'] for t in S(z)['txs']}
-  for n in('행복치킨','모르는손님','친구'): pick(z,n);eq('입금 단추 '+n,[q.replace('\n','') for q in z.locator('.pkm button').all_inner_texts()],['1매출','2환불','3개인','4계산 안 함']);pick(z,n)
+  for n in('행복치킨','모르는손님','친구'): pick(z,n);eq('입금 단추 '+n,[q.replace('\n','') for q in z.locator('.pkm button').all_inner_texts()],['1매출','2환불','3개인','4계산 안 함','5빌리고 갚은 돈']);pick(z,n)
   put(z,'모르는손님','sale');w();eq('작업표에 없으면 바로 매출',[C()['2'],z.locator('dialog[open]').count(),z.inner_text('#total'),'미수금은 그대로' in z.inner_text('.um')],['sale',0,'2,300,000원',True]);row(z,'모르는손님').locator('.who').click();eq('작업 찾기 단추',[z.locator('dialog [data-do=pick]').count(),z.locator('dialog [data-do=mk]').count()],[1,1]);z.click('dialog [data-x]')
   z.evaluate('pk.clear();render()');put(z,'행복치킨','sale');w();z.click('dialog [data-n]');w();eq('아닙니다: 매출만',[C()['1'],z.inner_text('#total')],['sale','2,300,000원']);z.click('main [data-a=undo]');w();z.evaluate('pk.clear();render()');put(z,'행복치킨','sale');w();z.click('dialog [data-y]');w();eq('맞습니다: 매출과 미수금',[C()['1'],z.inner_text('#total'),z.evaluate("month('2026-12').inn")],['sale','0원',2800000])
   put(z,'친구','priv');put(z,'카드환불','priv');w();eq('개인 입금',[C()['3'],C()['a'],z.evaluate("month('2026-12').inn")],['priv','priv',2800000])
   for n,i,*k in(('가게',0),('가게',0,1),('전기',2),('마트',4),('건강공단',5),('옮김',7)): why(z,n,i,*k)
-  eq('쓴 일로 고르기',[C()[k] for k in '456789'],['buy','buy','cost','priv','ins','skip']);eq('같은 이름은 다음부터',z.evaluate("Object.values(S.rules).sort()"),sorted(['buy','cost','priv','ins','skip']))
+  eq('쓴 일로 고르기',[C()[k] for k in '456789'],['buy','buy','cost','priv','ins','skip']);eq('같은 이름은 다음부터',z.evaluate("Object.values(S.rules).sort()"),sorted(['buy','cost','priv','ins']))
   only(z,'all');why(z,'전기',3);eq('다시 골라 쓴 일로',C()['6'],'cost')
   z.click('nav [data-v=tx]');foot=lambda v:(only(z,v),w(),z.locator('main tfoot td').all_inner_texts()[1:3])[2];eq('나눠 보기 합계',[foot('sale'),foot('co'),foot('priv')],[['2,800,000','0'],['0','110,000'],['79,000','40,000']]);eq('매입·경비 합계 = 정산',z.evaluate("(a=>a.buy+a.exp)(month('2026-12'))"),110000)
   # 13. 대출·할부 갚는 표: 앱 계산과 따로 만든 계산(정확한 소수)을 맞춘다

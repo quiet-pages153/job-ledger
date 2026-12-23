@@ -6,12 +6,12 @@ R=[0,0]
 def eq(n,a,b):
     ok=a==b;R[0 if ok else 1]+=1
     if not ok: print('실패',n,'| 결과',a,'| 기대',b)
-A=[dict(id='a',name='농협',bank='',last4='',type='bank'),dict(id='c',name='회사 카드',bank='우리카드',last4='9012',type='card')]
+A=[dict(id='a',name='새마을금고',bank='',last4='',type='bank'),dict(id='c',name='회사 카드',bank='우리카드',last4='9012',type='card')]
 def T(i,name,inn=0,out=0,cat='',d='2026-12-10',acc='a'): return {'id':i,'acc':acc,'date':d,'time':'','desc':name,'memo':'','in':inn,'out':out,'key':'','apv':'','cat':cat,'job':'','nox':0}
 def D(txs,**k): return dict(dict(v=1,jobs=[],accs=A,txs=txs,rules={},fmts={},mine=[],set={}),**k)
 W=lambda n:f'{n:,}'
 with sync_playwright() as p:
-    b=fix(p.chromium.launch(),True);er=[]
+    b=fix(p.chromium.launch(),True,True);er=[]
     def page(d,w=1500,h=850,**k):
         for c in b.contexts: c.close()
         x=b.new_context(viewport=dict(width=w,height=h),offline=True,**k).new_page();x.on('pageerror',lambda e:er.append(str(e)));x.set_default_timeout(4000);x.goto(html());x.evaluate("d=>localStorage.setItem('job-ledger-data',JSON.stringify(d))",d);x.reload();x.click('nav [data-v=tx]');return x

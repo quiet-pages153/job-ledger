@@ -11,7 +11,7 @@ def has(n,t,*w):
     m=[q for q in w if q not in t];R[bool(m)]+=1
     if m: print('실패',n,'| 없음',m,'| 결과',t[:300])
 with sync_playwright() as p:
-  b=fix(p.chromium.launch());c=b.new_context(viewport=dict(width=1360,height=900),device_scale_factor=1.5,locale='ko-KR',accept_downloads=True,offline=True);x=c.new_page();x.set_default_timeout(8000);er=[]
+  b=fix(p.chromium.launch(),old=True);c=b.new_context(viewport=dict(width=1360,height=900),device_scale_factor=1.5,locale='ko-KR',accept_downloads=True,offline=True);x=c.new_page();x.set_default_timeout(8000);er=[]
   x.on('pageerror',lambda e:er.append(str(e)));x.on('console',lambda m:m.type=='error' and er.append(m.text));x.on('request',lambda r:r.url.startswith('http') and er.append('외부 요청 '+r.url))
   x.goto(F);ev=x.evaluate;shot=lambda n:(x.wait_for_timeout(120),x.screenshot(path=SH+n+'.png',full_page='양식' not in n and '십일조' not in n))
   toast=lambda:x.inner_text('#toast span');S=lambda q=x:json.loads(q.evaluate("localStorage.getItem('job-ledger-data')"));go=lambda t:x.click(f'nav [data-v={t}]');dt=lambda:x.inner_text('dialog')
