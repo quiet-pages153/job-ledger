@@ -11,7 +11,12 @@ function appBar(){if(!WEB)return'';if(newV)return`<div class="nt">새 판(${h(ne
   if(AND&&!CHROME)return'<div class="nt">크롬에서 열어야 설치할 수 있습니다<button class="lk" data-a="chrome">크롬으로 열기</button></div>';
   if(IOS)return`<div class="nt">${INAPP?'Safari로 열어 주세요. 이 창에서는 설치할 수 없습니다':'공유 버튼(네모에 위 화살표)을 누르고 [홈 화면에 추가]를 고르세요'}</div>`;
   if(!CHROME)return'<div class="nt">크롬이나 엣지에서 열어 설치해 주세요. 자료는 브라우저마다 따로 저장됩니다<button class="lk" data-a="copyUrl">주소 복사</button></div>';
-  return`<div class="nt">${insE||waited?'설치하면 아이콘으로 열고 인터넷 없이도 쓸 수 있습니다<button class="p" data-a="install">설치하기</button>':'설치 준비 중입니다'}</div>`}
+  return noBand()||!insE&&!waited?'':`<div class="ibd"><img src="icon-192.png" alt=""><span><b>심플장부 설치하기</b><i>${AND?'홈 화면':'바탕화면'} 아이콘으로 바로 열고, 인터넷이 없어도 됩니다</i></span><em><button class="go" data-a="install">설치</button><button class="no" data-a="insX" aria-label="설치 안내 닫기"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></em></div>`}
+/* 설치 띠의 X를 누르면 다시 안 나오고, 설치 단추는 설정에 남는다 */
+let bandX=false;try{bandX=localStorage.getItem(APP+'-noband')==='1'}catch(e){}
+const noBand=()=>bandX;
+const insX=()=>{bandX=true;try{localStorage.setItem(APP+'-noband','1')}catch(e){}render();toast('설치 안내를 닫았습니다. 설정에서 언제든 설치할 수 있습니다')};
+const insSet=()=>WEB&&CHROME&&!prac&&!isApp()&&!insDone&&noBand()?'<h3>앱으로 설치</h3><div class="pn pad">아이콘으로 바로 열고, 인터넷이 없어도 쓸 수 있습니다. <button data-a="install" style="margin-left:.5rem">설치하기</button></div>':'';
 const okIndex=t=>t.slice(0,600).includes(`<meta name="app-id" content="${APP}">`);
 const mine=async()=>(await navigator.serviceWorker?.getRegistrations?.()||[]).filter(r=>r.scope===new URL('./',location.href).href);
 async function checkNew(){if(!WEB||!navigator.onLine)return;try{const v=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(v.app===APP&&+v.version>+APP_V&&newV!==v.version){newV=v.version;render()}}catch(e){}}
@@ -19,7 +24,7 @@ async function update(){if($('dialog[open]'))return;try{const r=await fetch('ind
   try{const d=localStorage.getItem(KEY);if(d)localStorage.setItem(KEY+'-before-update',d)}catch(e){}
   for(const r of await mine())await r.unregister();for(const k of await caches.keys())if(k.startsWith(APP+'-'))await caches.delete(k);
   await Promise.all(['./','index.html','sw-job-ledger.js','manifest.webmanifest'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})));location.replace(location.pathname+'?v='+Date.now())}
-A.install=install;A.update=update;A.chrome=toChrome;A.copyUrl=copyUrl;
+A.install=install;A.insX=insX;A.update=update;A.chrome=toChrome;A.copyUrl=copyUrl;
 if(WEB){if(AND&&INAPP&&!sessionStorage.getItem(APP+'-went')){try{sessionStorage.setItem(APP+'-went','1')}catch(e){}addEventListener('load',()=>setTimeout(toChrome,300))}
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();insE=e;render()});addEventListener('appinstalled',()=>{insE=null;insDone=true;render()});setTimeout(()=>{waited=true;if(!insE)render()},8000);
   navigator.serviceWorker?.register('sw-job-ledger.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
