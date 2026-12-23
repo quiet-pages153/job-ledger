@@ -1,5 +1,5 @@
 /* 작업장부(job-ledger) 전용 */
-const APP='job-ledger',CACHE=APP+'-v25',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
+const APP='job-ledger',CACHE=APP+'-v26',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 const ok=t=>t.slice(0,600).includes('<meta name="app-id" content="'+APP+'">');
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   if(!new URL(self.registration.scope).pathname.endsWith('/'+APP+'/'))throw Error('다른 앱의 주소');
