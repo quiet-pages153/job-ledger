@@ -31,7 +31,7 @@ def make(r):
     X=[]
     for i in range(26):
         inc=r.random()<.45;X.append(dict(id=f't{i}',acc=r.choice(['a','c']) if not inc else 'a',date=d(),time='',desc=r.choice(NM+['김손님','이손님']) if inc else r.choice(['자재상','임대료','마트','국민연금','교회 헌금']),memo='',out=0 if inc else r.randint(1,90)*1000+r.randint(0,999),key='',apv='',cat='',job='',nox=0,**{'in':r.choice(am) if inc else 0}))
-    return dict(v=1,jobs=J,accs=[dict(id='a',name='통장',bank='국민은행',last4='1111',type='bank'),dict(id='c',name='카드',bank='삼성카드',last4='2222',type='card')],txs=X,rules={},fmts={},set=dict(biz='',bank='',tmpl='',size=1,color=0,dark=0,tithe=1))
+    return dict(v=1,jobs=J,accs=[dict(id='a',name='통장',bank='국민은행',last4='1111',type='bank'),dict(id='c',name='카드',bank='롯데카드',last4='2222',type='card')],txs=X,rules={},fmts={},set=dict(biz='',bank='',tmpl='',size=1,color=0,dark=0,tithe=1))
 with sync_playwright() as p:
   b=fix(p.chromium.launch());er=[]
   for seed in range(*map(int,sys.argv[1:3])) if len(sys.argv)>2 else range(6):

@@ -42,7 +42,7 @@ with sync_playwright() as p:
   row_=lambda s:x.locator(f'tr:has(:is(b,.who):text-is("{s}"))').first
   put(x,'박OO','sale');x.click('dialog [data-y]');x.wait_for_timeout(200);eq('연결 뒤 미수금',x.inner_text('#total'),'4,170,000원')
   for n in('최OO','한OO','이OO'): put(x,n,'sale')
-  for n,k in(('OO자재','pur'),('OO출력','pur'),('건물임대료','pur'),('OO마트','priv'),('OO주유소','priv'),('신한카드','skip')): puts(x,n,k)
+  for n,k in(('OO자재','pur'),('OO출력','pur'),('건물임대료','pur'),('OO마트','priv'),('OO주유소','priv'),(next(t['desc'] for t in S()['txs'] if t['desc'].endswith('카드')),'skip')): puts(x,n,k)
   for n,k in(('국민건강보험',5),('국민연금',5),('OO교회 십일조',6)): why(x,n,k)
   # 되돌리기는 마지막 한 번만
   x.click('main [data-a=undo]');only(x,'todo')

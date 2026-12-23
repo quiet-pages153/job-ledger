@@ -5,7 +5,7 @@ R=[0,0]
 def eq(n,a,b):
     ok=a==b;R[0 if ok else 1]+=1
     if not ok: print('실패',n,'| 결과',a,'| 기대',b)
-A=[dict(id='a',name='농협',bank='농협',last4='',type='bank'),dict(id='b',name='생활비',bank='국민은행',last4='',type='bank'),dict(id='s',name='삼성 회사',bank='',last4='1111',type='card'),dict(id='n',name='NH기업',bank='',last4='2222',type='card')]
+A=[dict(id='a',name='농협',bank='농협',last4='',type='bank'),dict(id='b',name='생활비',bank='국민은행',last4='',type='bank'),dict(id='s',name='롯데 회사',bank='',last4='1111',type='card'),dict(id='n',name='KB기업',bank='',last4='2222',type='card')]
 def T(i,name,d,inn=0,out=0,cat='',acc='a',tm='',memo='',**k): return dict({'id':i,'acc':acc,'date':f'2026-12-{d:02d}','time':tm,'desc':name,'memo':memo,'in':inn,'out':out,'key':'','apv':'','cat':cat,'job':'','nox':0},**k)
 def D(txs,**k): return dict(dict(v=1,jobs=[],accs=A,txs=txs,rules={},fmts={},mine=[],set={}),**k)
 SPEND="()=>sum(spend('2026-12'),spv)"
@@ -18,15 +18,15 @@ with sync_playwright() as p:
     names=lambda x:x.locator('.rows tbody .who').all_inner_texts()
     # 1. 두 번 더해진 돈
     X=[T('u1','가게',1,0,30000,'pur','s'),T('u2','식당',1,0,20000,'priv','n'),
-       T('k1','삼성카드',10,0,500000,'priv'),                      # 카드 엑셀이 있으니 물음
-       T('k2','NH기업카드',10,0,200000,'priv'),                    # 농협 기업카드도 알아봄
-       T('k3','신한카드',10,0,90000,'priv'),                       # 엑셀이 없으니 안 물음
+       T('k1','롯데카드',10,0,500000,'priv'),                      # 카드 엑셀이 있으니 물음
+       T('k2','KB기업카드',10,0,200000,'priv'),                    # 은행 기업카드도 알아봄
+       T('k3','우리카드',10,0,90000,'priv'),                       # 엑셀이 없으니 안 물음
        T('m1','홍길동',11,0,300000,'priv','a','10:00'),T('m2','홍길동',11,300000,0,'priv','b','10:00'),
        T('m3','홍길동',11,300000,0,'priv','b','15:00'),           # 짝은 시각이 가까운 하나만
-       T('p1','홍길동',12,0,800000,'priv','a','09:00','삼성카드값'),T('p2','홍길동',12,800000,0,'priv','b','09:00'), # 적요에 카드 이름이 있어도 옮긴 돈
-       T('r0','삼성카드',13,0,70000,'priv'),T('r1','삼성카드',14,70000,0,'buy'),   # 낸 것과 같은 금액이 돌아옴
-       T('r2','삼성카드',15,55000,0,''),                           # 손님 카드값일 수 있어 체크 안 함
-       T('r3','삼성카드',16,99000,0,'sale'),                       # 매출로 정했으면 안 물음
+       T('p1','홍길동',12,0,800000,'priv','a','09:00','롯데카드값'),T('p2','홍길동',12,800000,0,'priv','b','09:00'), # 적요에 카드 이름이 있어도 옮긴 돈
+       T('r0','롯데카드',13,0,70000,'priv'),T('r1','롯데카드',14,70000,0,'buy'),   # 낸 것과 같은 금액이 돌아옴
+       T('r2','롯데카드',15,55000,0,''),                           # 손님 카드값일 수 있어 체크 안 함
+       T('r3','롯데카드',16,99000,0,'sale'),                       # 매출로 정했으면 안 물음
        T('z1','거래처',17,0,40000,'pur'),T('z2','손님',17,40000,0,'sale','b')] # 회사로 정한 것끼리는 안 물음
     x=page(D(X));g=x.evaluate("dups().map(g=>[g.k,...g.L.map(t=>t.id)]).sort((a,b)=>a[1]<b[1]?-1:1)")
     eq('묻는 것',g,[['bill','k1'],['bill','k2'],['mv','m1','m2'],['mv','p1','p2'],['bill','r0'],['back','r1'],['back','r2']])
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     eq('알림 줄','7건' in x.inner_text('.dpn'),True);x.click('[data-a=dup]')
     eq('처음 체크',[x.locator('dialog label input:checked').count(),x.locator('dialog label:has-text("55,000") input').is_checked(),x.locator('dialog label:has-text("70,000") input').last.is_checked()],[6,False,True])
     x.click('dialog [data-x]');eq('취소하면 그대로',cat(x),{t['id']:t['cat'] for t in X})
-    x.click('[data-a=dup]');x.locator('dialog label:has-text("NH기업카드") input').click();eq('단추 글',x.inner_text('dialog [data-y]'),'5건 계산 안 함')
+    x.click('[data-a=dup]');x.locator('dialog label:has-text("KB기업카드") input').click();eq('단추 글',x.inner_text('dialog [data-y]'),'5건 계산 안 함')
     # 개인으로 쓴 돈: 50만 + 30만 + 80만 + 7만 = 167만 줄어듦
     eq('줄어들 금액','1,670,000원 줄어듭니다' in x.inner_text('.dps'),True);x.click('dialog [data-y]');x.wait_for_timeout(80)
     eq('쓴 돈',s0-x.evaluate(SPEND),1670000);eq('정한 것만',{k for k,v in cat(x).items() if v!=next(t['cat'] for t in X if t['id']==k)},{'k1','m1','m2','p1','p2','r0','r1'})
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     # 4. 쓰임: 회사용 카드 평일은 매입, 토·일은 물어봄. 집용은 개인
     import openpyxl
     def book(f,rows):
-        w=openpyxl.Workbook();v=w.active;v.append(['삼성카드','카드번호 5310-****-****-1111']);v.append(['이용일자','승인번호','가맹점명','이용금액']);[v.append(q) for q in rows];w.save(TMP/f);return str(TMP/f)
+        w=openpyxl.Workbook();v=w.active;v.append(['롯데카드','카드번호 5310-****-****-1111']);v.append(['이용일자','승인번호','가맹점명','이용금액']);[v.append(q) for q in rows];w.save(TMP/f);return str(TMP/f)
     def imp(x,f):
         with x.expect_file_chooser() as fc: x.locator('main [data-a=imp]').first.click()
         fc.value.set_files(f);x.wait_for_timeout(300)
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     rows=[['2026-12-18','1','처음가게',1000],['2026-12-19','2','처음가게',2000],['2026-12-21','3','네이버페이',3000]]
     byd=lambda x:{t['date'][8:]:t['cat'] for t in x.evaluate("S.txs.filter(t=>t.acc==='s')")}
     for use,want in(('biz',{'18':'pur','19':'','21':'pur'}),('home',{'18':'priv','19':'priv','21':'priv'}),('',{'18':'','19':'','21':''})):
-        x=page(D([],accs=[dict(A[2],bank='삼성카드',**(dict(use=use) if use else {}))]));imp(x,book(f'u{use}.xlsx',rows));eq('쓰임 '+(use or '섞어 씀'),byd(x),want)
+        x=page(D([],accs=[dict(A[2],bank='롯데카드',**(dict(use=use) if use else {}))]));imp(x,book(f'u{use}.xlsx',rows));eq('쓰임 '+(use or '섞어 씀'),byd(x),want)
     x=page(D([T('q','가게',4,0,1000,'','s'),T('q2','가게',5,0,1000,'','s')]));x.evaluate("accDlg('s')");x.select_option('#us','biz');x.click('dialog [data-y]');x.wait_for_timeout(80);eq('고치기에서 정함',[x.evaluate("S.accs.find(a=>a.id==='s').use"),cat(x)['q'],cat(x)['q2']],['biz','pur','']);x.reload();eq('다시 열어도',x.evaluate("S.accs.find(a=>a.id==='s').use"),'biz')
     # 5. 네이버페이: 카드는 그 카드만 기억, 통장은 기억 안 함
     x=page(D([T('1','네이버페이',3,0,1000,'','s'),T('2','네이버페이',4,0,1000,'','n'),T('3','네이버페이',5,0,1000,'','a'),T('4','대성자재',6,0,1000,'','a')]));x.click('[data-a=ts][data-v=o]')
@@ -76,12 +76,12 @@ with sync_playwright() as p:
     x=page(D([T('1','가',1,70000),T('2','나',2,0,20000,'skip'),T('3','다',3,0,5000,'pur'),T('4','라',3,0,9000,'pur','b')]));x.select_option('th [data-s=acc]','a');x.wait_for_timeout(60);t=x.inner_text('.acs');eq('통장 합계',['70,000원' in t,'25,000원' in t],[True,True])
     x=page(D([T('1','가',1,70000),T('2','나',2,0,20000,'','s')]));x.select_option('th [data-s=acc]','s');x.wait_for_timeout(60);eq('카드를 고르면 출금부터',[x.evaluate('TS'),names(x)],['o',['나']])
     # 8. 통장·카드 이름이 길거나 큰 금액, 폰과 큰 글씨에서 넘침 없음
-    L=[T(str(i),'아주긴거래처이름주식회사'+str(i),1+i,0,123456789,'','s','23:59') for i in range(9)]+[T('k','삼성카드',10,0,500000,'priv')]
+    L=[T(str(i),'아주긴거래처이름주식회사'+str(i),1+i,0,123456789,'','s','23:59') for i in range(9)]+[T('k','롯데카드',10,0,500000,'priv')]
     for w in(360,390,768,1024,1366,1920):
         for z in(1,1.5):
             x=page(D(L,set=dict(size=z)),w,800,**(dict(has_touch=True,is_mobile=True) if w<500 else {}));x.click('[data-a=ts][data-v=o]');x.locator('.rows tbody .pk input').first.click();eq(f'넘침 {w} {z}',x.evaluate("document.documentElement.scrollWidth<=innerWidth"),True)
             x.click('[data-a=dup]');eq(f'묻는 창 {w} {z}',x.evaluate("(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth)(document.querySelector('dialog'))"),True);x.click('dialog [data-x]')
     # 9. 손자료가 이상해도 멈추지 않음
-    x=page(D([T('1','삼성카드',1,0,1000,'priv','없는통장'),T('2','',2,0,500,'','a','9:5'),T('3','현대카드',2,500,0,'','b','25:99')]));eq('이상한 자료',len(x.evaluate('dups()')),1)
+    x=page(D([T('1','롯데카드',1,0,1000,'priv','없는통장'),T('2','',2,0,500,'','a','9:5'),T('3','현대카드',2,500,0,'','b','25:99')]));eq('이상한 자료',len(x.evaluate('dups()')),1)
     eq('화면 오류',er,[])
 print('통과',R[0],'실패',R[1])

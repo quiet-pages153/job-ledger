@@ -21,13 +21,13 @@ def make(m):
     A.append((d(),'은혜교회 헌금','인터넷',0,300000));tr['tithe']+=300000
     for _ in range(45): (C if random.random()<.75 else B).append((d(),random.choice(PERS),'체크',0,random.randint(3,150)*1000))
     for _ in range(3): v=random.randint(5,30)*100000;x=d();A.append((x,'김대표','인터넷',0,v));B.append((x,'김대표','인터넷',v,0))
-    B.append((d(),'삼성카드','카드결제',0,1870000))
+    B.append((d(),'롯데카드','카드결제',0,1870000))
     def bank(R,f,no):
         R.sort();b=20000000;w=openpyxl.Workbook();s=w.active;s.append(['계좌번호',no]);s.append(['거래일시','적요','기재내용','출금금액','입금금액','거래후잔액'])
         for t,n,k,i,o in R: b+=i-o;s.append([t,k,n,o,i,b])
         w.save(f)
     bank(A,f'{U}A{m}.xlsx','국민은행 123-45-671111');bank(B,f'{U}B{m}.xlsx','신한은행 110-22-332222')
-    w=openpyxl.Workbook();s=w.active;s.append(['삼성카드','카드번호 5310-****-****-3333']);s.append(['이용일','승인번호','가맹점명','이용금액','취소여부'])
+    w=openpyxl.Workbook();s=w.active;s.append(['롯데카드','카드번호 5310-****-****-3333']);s.append(['이용일','승인번호','가맹점명','이용금액','취소여부'])
     for i,(t,n,k,_,o) in enumerate(sorted(C)): s.append([t[:10],f'{m}{i:05}',n,o,''])
     w.save(f'{U}C{m}.xlsx');return tr,len(A)+len(B)+len(C)
 T={m:make(m) for m in(10,11,12)}

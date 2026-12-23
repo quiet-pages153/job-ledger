@@ -6,7 +6,7 @@ R=[0,0]
 def eq(n,a,b):
     ok=a==b;R[0 if ok else 1]+=1
     if not ok: print('실패',n,'| 결과',a,'| 기대',b)
-A=[dict(id='a',name='농협',bank='',last4='',type='bank'),dict(id='c',name='회사 카드',bank='신한카드',last4='9012',type='card')]
+A=[dict(id='a',name='농협',bank='',last4='',type='bank'),dict(id='c',name='회사 카드',bank='우리카드',last4='9012',type='card')]
 def T(i,name,inn=0,out=0,cat='',d='2026-12-10',acc='a'): return {'id':i,'acc':acc,'date':d,'time':'','desc':name,'memo':'','in':inn,'out':out,'key':'','apv':'','cat':cat,'job':'','nox':0}
 def D(txs,**k): return dict(dict(v=1,jobs=[],accs=A,txs=txs,rules={},fmts={},mine=[],set={}),**k)
 W=lambda n:f'{n:,}'
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     # 다른 창에서 지워진 거래가 고른 채 남지 않음
     x=page(D([T('A','가',1),T('B','나',2)]));x.locator('.rows tbody .pk input').first.click();x.evaluate("()=>{S.txs=S.txs.slice(0,1);render()}");eq('없는 것은 안 고름',x.evaluate('pk.size')<=1,True)
     # 통장의 카드값을 개인에 뒀다가 한꺼번에 계산 안 함으로
-    x=page(D([T('k1','신한카드',0,300000,'priv'),T('k2','신한카드',0,200000,'priv'),T('m','마트',0,7000,'priv'),T('s','손님',900000,0,'sale'),T('u','쿠팡',0,9000,'priv',acc='c')]));n0=x.evaluate("month('2026-12').net");sp="()=>sum(spend('2026-12'),spv)";s0=x.evaluate(sp);ts(x,'o');tf(x,'priv')
+    x=page(D([T('k1','우리카드',0,300000,'priv'),T('k2','우리카드',0,200000,'priv'),T('m','마트',0,7000,'priv'),T('s','손님',900000,0,'sale'),T('u','쿠팡',0,9000,'priv',acc='c')]));n0=x.evaluate("month('2026-12').net");sp="()=>sum(spend('2026-12'),spv)";s0=x.evaluate(sp);ts(x,'o');tf(x,'priv')
     for i in('k1','k2'): x.locator(f'.rows .pk input[data-v={i}]').click()
     bar(x,'skip');eq('카드값 옮기기',[cat(x)['k1'],cat(x)['k2'],cat(x)['m'],x.evaluate("month('2026-12').net")-n0,s0,x.evaluate(sp)],['skip','skip','priv',0,516000,16000])
     # 5. 전에 나눈 자료와 새 매입을 섞어도 합계와 십일조가 같음 (무작위, 파이썬 검산)

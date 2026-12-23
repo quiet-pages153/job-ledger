@@ -107,7 +107,7 @@ with sync_playwright() as p:
   eq('저장 안 됨',x.evaluate('S.mine.length'),0)
   # 3. 카드 엑셀에서 할부 읽기, 결제일
   import openpyxl
-  def bk2(f,rows): w=openpyxl.Workbook();v=w.active;v.append(['삼성카드','카드번호 5310-****-****-3333']);v.append(['이용일','승인번호','가맹점명','이용금액','할부개월']);[v.append(q) for q in rows];w.save(TMP/f);return str(TMP/f)
+  def bk2(f,rows): w=openpyxl.Workbook();v=w.active;v.append(['롯데카드','카드번호 5310-****-****-3333']);v.append(['이용일','승인번호','가맹점명','이용금액','할부개월']);[v.append(q) for q in rows];w.save(TMP/f);return str(TMP/f)
   rows=[['2026-12-05','1','가전마트',1000000,3],['2026-12-06','2','OO마트',30000,'일시불'],['2026-11-30','3','OO자재',500000,'']]
   def imp(x,f):
     x.click('nav [data-v=tx]')
@@ -128,7 +128,7 @@ with sync_playwright() as p:
   ev("m=>commit(()=>S.mine=JSON.parse(m))",L(('2026-01-01',10000000),('2026-06-30',9000000),('2026-11-01',5000000)));eq('기한 뒤에 갚은 것은 빼기',[ev("goalI(S.mine[1]).got"),hero(x)[0]],[1000000,5000000]);ev("()=>commit(()=>S.mine=[])")
   ev("()=>{mt='use';render()}");x.locator('.mr2 [data-a=accE]').click();x.select_option('#po','0');x.click('dialog [data-y]');eq('거꾸로 적은 결제일','늦게 끝납니다' in x.inner_text('.er'),True);x.click('dialog [data-x]')
   # 부분취소, 나눈 거래의 취소: 회사 정산에도 들어가는 금액
-  def bk3(f,rows): w=openpyxl.Workbook();v=w.active;v.append(['삼성카드','카드번호 5310-****-****-4444']);v.append(['이용일','승인번호','가맹점명','이용금액','취소금액','상태']);[v.append(q) for q in rows];w.save(TMP/f);return str(TMP/f)
+  def bk3(f,rows): w=openpyxl.Workbook();v=w.active;v.append(['롯데카드','카드번호 5310-****-****-4444']);v.append(['이용일','승인번호','가맹점명','이용금액','취소금액','상태']);[v.append(q) for q in rows];w.save(TMP/f);return str(TMP/f)
   a=['2026-12-05','11','가구점',1000000,0,'정상'];o=['2026-12-06','12','OO마트',30000,0,'정상'];z=tmp();tot=lambda:z.evaluate("[sum(S.txs,t=>t.out-t.in),S.txs.length]")
   imp(z,bk3('p1.xlsx',[a,o]));z.evaluate("()=>commit(()=>S.txs.forEach(t=>t.cat='priv'))");imp(z,bk3('p2.xlsx',[a[:4]+[300000,'부분취소'],o]));eq('부분취소 다시 넣기',[tot(),z.evaluate("S.txs.find(t=>t.apv==='11').cat")],[[730000,2],'priv']);imp(z,bk3('p1.xlsx',[a,o]));eq('옛 파일을 또 넣어도 그대로',tot(),[730000,2]);imp(z,bk3('p2.xlsx',[a[:4]+[300000,'부분취소'],o]));eq('새 파일을 또 넣어도 그대로',tot(),[730000,2])
   z=tmp();imp(z,bk3('p1.xlsx',[a,o]));z.evaluate("()=>commit(()=>{const t=S.txs.find(t=>t.apv==='11');t.cat='buy';t.out=600000;S.txs.push({...t,id:'part',key:'',cat:'priv',out:400000})})");imp(z,bk3('p1.xlsx',[a,o]));eq('나눈 뒤 다시 넣기',tot(),[1030000,3]);imp(z,bk3('p2.xlsx',[a[:4]+[300000,'부분취소'],o]));eq('나눈 뒤 부분취소',tot(),[730000,3]);imp(z,bk3('p3.xlsx',[a[:5]+['취소'],o]));eq('나눈 거래의 전액 취소',tot(),[30000,1])
