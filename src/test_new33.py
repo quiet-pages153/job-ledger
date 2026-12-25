@@ -26,12 +26,12 @@ with sync_playwright() as p:
        T('7','a2','2026-11-10','OO마트',0,80000,'priv'),T('8','c2','2026-11-11','OO마트',0,40000,'priv'),T('9','c2','2026-11-12','OO마트',10000,0,'priv'),T('10','a2','2026-11-13','김아무개',70000,0,'priv'),T('11','a1','2026-11-14','롯데카드',0,240000,'skip'),T('12','a1','2026-11-15','홍길동',0,500000,'skip',mv='13',mc=''),T('13','a2','2026-11-15','홍길동',500000,0,'skip',mv='12',mc=''),
        T('14','c2','2026-11-20','바다문구',0,15000,''),T('15','a1','2026-11-21','교회',0,100000,'tithe'),T('16','h1','2026-11-22','동전',9000,0,'priv'),T('17','h1','2026-11-22','시장',0,6000,'priv')]
     x=page(X);nav(x,'home');eq('첫 화면 순수익',N(x.inner_text('.net [data-m=net] b')),2280000)
-    nav(x,'biz');eq('사업',[box(x,'o'),box(x,'i')],[1220000,3500000]);eq('안내 줄',x.inner_text('.guide'),'사업 수입 3,500,000 − 사업 지출 1,220,000 = 순수익 2,280,000원');eq('건수',[q.split('건')[0] for q in x.locator('.vk button').all_inner_texts()],['4','2']);eq('환불은 빼기',[N(q) for q in x.locator('.rr>b:last-child').all_inner_texts()],[50000,-30000,200000,1000000])
+    nav(x,'biz');eq('사업',[box(x,'o'),box(x,'i')],[1220000,3500000]);eq('순수익 줄',' '.join(x.inner_text('.sn9').split()),'11월 순수익 2,280,000원 수입의 65%');eq('건수',[q.split('건')[0] for q in x.locator('.vk button').all_inner_texts()],['2','4']);eq('환불은 빼기',[N(q) for q in x.locator('.rr>b:last-child').all_inner_texts()],[50000,-30000,200000,1000000])
     nav(x,'prv');eq('개인',[box(x,'o'),box(x,'i')],[116000,79000]);eq('십일조는 따로','십일조 100,000원은 따로' in x.inner_text('.guide'),True);nav(x,'home');eq('첫 화면 개인 지출과 같음',N(x.locator('.h2c h3 small').nth(1).inner_text()),116000)
     nav(x,'crd');eq('카드',[box(x,'all'),box(x,'co'),box(x,'pr')],[245000,200000,30000]);eq('안 나눈 카드 거래 알림','안 나눈 거래 1건은 [전체]에만' in x.inner_text('.q6l .nt'),True)
-    x.click('.vk [data-v=pr]');eq('개인만',[x.locator('.rr').count(),x.inner_text('.q8 h3')],[2,'11월 개인 지출 내역 2건'])
-    x.click('.vk [data-v=""]');x.locator('.q8 .ach button:text-is("우리카드")').click();eq('카드 하나만',[x.locator('.rr').count(),x.inner_text('.q8 h3')],[3,'11월 카드 내역 3건45,000원']);eq('큰 칸은 그대로',box(x,'all'),245000)
-    x.click('[data-a=va][data-v=c2]');x.click('.vk [data-v=co]');eq('고른 카드가 없는 칸이면 풀림',[x.evaluate('va'),x.locator('.rr').count()],['',1])
+    x.click('.vk [data-v=pr]');eq('개인만',[x.locator('.rr').count(),x.inner_text('.q8 h3')],[2,'개인 지출 2건'])
+    x.click('.vk [data-v=""]');x.select_option('.q8h select',label='우리카드');eq('카드 하나만',[x.locator('.rr').count(),x.inner_text('.q8 h3')],[3,'카드 3건45,000원']);eq('큰 칸은 그대로',box(x,'all'),245000)
+    x.select_option('.q8h select','c2');x.click('.vk [data-v=co]');eq('고른 카드가 없는 칸이면 풀림',[x.evaluate('va'),x.locator('.rr').count()],['',1])
     # 2 거래로 가기
     nav(x,'crd');x.click('.vk [data-v=""]');x.locator('.rr:has-text("바다문구")').click();x.wait_for_timeout(80);eq('줄을 누르면 거래내역의 그 거래',[x.evaluate('tab+TS+mon'),x.inner_text('tr.hit .who'),x.evaluate("(r=>r.top>0&&r.bottom<innerHeight)(document.querySelector('tr.hit').getBoundingClientRect())")],['txo2026-11','바다문구',True])
     put(x,'바다문구','pur');nav(x,'crd');eq('나누면 바로 바뀜',[box(x,'co'),x.locator('.q6l .nt').count()],[215000,0])
