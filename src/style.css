@@ -241,3 +241,5 @@ nav .q7s{margin:.15rem .6rem 0 1.95rem;border-left:2px solid #ffffff73;padding-l
 /* 새 판 알림: 어느 화면에서도 놓치지 않게 큰 띠로 */
 .ibd.upd{box-shadow:0 0 0 3px var(--gold),0 6px 18px #0004;padding:14px 16px;margin:3px 3px 1.1rem}[data-tab] main>.ibd.upd{max-width:none}
 .ibd.upd b{font-size:calc(20px*var(--k))}.ibd.upd i{font-size:calc(16px*var(--k))}
+/* 은행 메모: 앱이 붙인 글과 구별되게 진하게 */
+small .me{font-weight:700;color:var(--ink);margin-right:.35rem}
