@@ -39,7 +39,7 @@ with sync_playwright() as p:
   y=opn(c);y.wait_for_timeout(1200);y.close();y=opn(c);eq('다른 앱 화면으로 안 바뀜',y.title(),'심플장부');eq('다른 앱 새 판 무시',y.locator('[data-a=update]').count(),0);y.close()
   DOWN[0]=1;y=opn(c);eq('깃허브가 멈춰도 열림',y.title(),'심플장부');y.close();DOWN[0]=0
   # 바꾸기 버튼
-  put();newver();x.evaluate('checkNew()');x.wait_for_timeout(400);eq('새 판 알림',x.locator('[data-a=update]').count(),1);x.screenshot(path=H/'shots/새판알림.png');x.click('[data-a=update]');x.wait_for_timeout(2500);eq('새 판으로',x.evaluate('APP_V'),N);eq('안내 창',x.locator('dialog').count(),1);x.click('dialog [data-y]');eq('자료 그대로',x.evaluate(D),d);eq('바꾸기 전 복사본',x.evaluate("localStorage.getItem('job-ledger-data-before-update')"),d)
+  put();newver();x.evaluate('checkNew()');x.wait_for_timeout(400);eq('새 판 알림',x.locator('[data-a=update]').count(),1);eq('크게 보임',x.evaluate("(b=>[b.offsetHeight>=56,parseFloat(getComputedStyle(b.querySelector('b')).fontSize)>=18,b.getBoundingClientRect().bottom<innerHeight/3])(document.querySelector('.upd'))"),[True]*3);x.screenshot(path=H/'shots/새판알림.png');x.click('[data-a=update]');x.wait_for_timeout(2500);eq('새 판으로',x.evaluate('APP_V'),N);eq('안내 창',x.locator('dialog').count(),1);x.click('dialog [data-y]');eq('자료 그대로',x.evaluate(D),d);eq('바꾸기 전 복사본',x.evaluate("localStorage.getItem('job-ledger-data-before-update')"),d)
   y=opn(c);eq('안내는 한 번만',y.locator('dialog').count(),0);eq('다른 앱 자료 지킴',[y.evaluate("localStorage.getItem('다른앱')"),y.evaluate("caches.has('sk-notebook-v1')")],['지킴',True]);c.close()
   # 저절로 바뀌는 길
   put();c=ctx();x=opn(c);x.wait_for_timeout(1000);seed(x);d=x.evaluate(D);newver();y=opn(c)

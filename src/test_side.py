@@ -20,15 +20,15 @@ with sync_playwright() as p:
     pills=lambda x:[q.strip('　') for q in x.locator('th [data-s=tf] option').all_text_contents()]
     # 1. 탭: 입금부터, 단추는 탭에 맞는 것만, 안 맞는 금액 칸은 없음
     X=[T('A','가나',50000),T('B','다라',70000),T('E','엄마',30000,0,'priv'),T('o','마트',0,3000),T('o2','자재상',0,40000,'buy'),T('o3','주유소',0,5000,'cost')]
-    x=page(D(X));eq('입금부터',[pills(x),x.locator('.rows tbody tr').count(),x.locator('.rows thead th:visible').count()],[['모든 구분','매출','환불','개인','계산 안 함'],3,7])
-    eq('탭 금액',[t.replace('\n',' ') for t in x.locator('.tst>button').all_inner_texts()],['입금 150,000','출금 48,000','전체 6건'])
-    ts(x,'o');eq('출금 탭',[pills(x),x.locator('.rows tbody tr').count(),x.locator('.rows tfoot td:visible').all_inner_texts()[:2]],[['모든 구분','매입','자재·외주','경비','개인','계산 안 함'],3,['합계 3건','48,000']])
-    tf(x,'co');eq('매입 안에서',[q.split('\n')[-1] for q in x.locator('.pkm button').all_inner_texts()],['자재·외주','경비','개인','계산 안 함'])
+    x=page(D(X));eq('입금부터',[pills(x),x.locator('.rows tbody tr').count(),x.locator('.rows thead th:visible').count()],[['모든 구분','사업 수입','환불','개인 수입','옮긴 돈·카드값'],3,7])
+    eq('탭 금액',[t.replace('\n',' ') for t in x.locator('.tst>button').all_inner_texts()],['입금 3건','출금 3건','전체 6건'])
+    ts(x,'o');eq('출금 탭',[pills(x),x.locator('.rows tbody tr').count(),x.locator('.rows tfoot td:visible').all_inner_texts()],[['모든 구분','사업 지출','자재·외주','경비','개인 지출','옮긴 돈·카드값'],3,['3건']])
+    tf(x,'co');eq('매입 안에서',[q.split('\n')[-1] for q in x.locator('.pkm button').all_inner_texts()],['자재·외주','경비','개인 지출','내 통장으로 옮김'])
     x.select_option('th [data-s=tf]','co|cost');w(x);eq('경비만',x.locator('.rows tbody .who').all_inner_texts(),['주유소']);ts(x,'i');eq('탭을 바꾸면 처음부터',x.evaluate('[TS,tf,sk]'),['i','all',''])
-    ts(x,'');eq('전체 탭',[x.locator('.rows tbody tr').count(),pills(x)],[6,['모든 구분','매출','매입','자재·외주','경비','개인','계산 안 함']])
+    ts(x,'');eq('전체 탭',[x.locator('.rows tbody tr').count(),pills(x)],[6,['모든 구분','사업 수입','사업 지출','자재·외주','경비','개인 수입·지출','옮긴 돈·카드값']])
     x.click('.tsr [data-a=tf]');w(x);eq('안 나눈 것만',[x.evaluate('tf'),x.locator('.rows tbody .who').all_inner_texts()],['todo',['다라','가나','마트']])
     ts(x,'i');put(x,'가나','sale');put(x,'다라','skip');w(x);eq('다 하면 출금 안내',x.inner_text('.ndn').replace('\n',' '),'입금은 모두 나눴습니다 출금 1건 나누기');x.click('.ndn button');w(x);put(x,'마트','pur');w(x);eq('모두 나누면 전체',[x.evaluate('tf'),x.locator('.tsr [data-a=tf]').count()],['all',0]);eq('계산',x.evaluate("(a=>[a.inn,a.out,a.net,a.base])(month('2026-12'))"),[50000,48000,2000,2000])
-    ts(x,'i');eq('탭 금액에서 계산 안 함은 뺌',[x.locator('.tst>button b').first.inner_text(),x.locator('.rows tfoot td').first.inner_text()],['80,000','합계 2건계산 안 함 1건 70,000원은 뺐습니다'])
+    ts(x,'i');eq('건수는 옮긴 돈까지 모두',[x.locator('.tst>button b').first.inner_text(),x.locator('.rows tfoot td').first.inner_text()],['3건','3건'])
     # 2. 고른 것만 바뀜
     for nm in(('가나','다라','마바'),('가나','가나','가나'),('','','')):
         for how in range(2):
@@ -51,11 +51,11 @@ with sync_playwright() as p:
         X=[T(f't{i}',f'곳{i}',*( (r.randint(1,900)*1000,0,r.choice(['sale','pur','buy','cost','priv','skip',''])) if r.random()<.4 else (0,r.randint(1,500)*1000,r.choice(['pur','buy','cost','ins','tithe','priv','skip',''])) )) for i in range(40)]
         g=lambda *c:sum(t['out']-t['in'] for t in X if t['cat'] in c);inn=-g('sale');co=g('pur','buy','cost');out=co+g('ins');x=page(D(X))
         num=lambda s:int(''.join(c for c in s if c.isdigit() or c in '-−').replace('−','-') or 0)
-        eq(f'무작위 {k}',[num(x.inner_text('.bd '+q)) for q in('.bi>b','.bo>b','.bn>b')]+[x.evaluate("month('2026-12').tithe")],[inn,out,inn-out,max(0,(inn-co)//10)])
+        eq(f'무작위 {k}',x.evaluate("(a=>[a.inn,a.out,a.net])(month('2026-12'))")+[x.evaluate("month('2026-12').tithe")],[inn,out,inn-out,max(0,(inn-co)//10)])
         for v,side in(('i','in'),('o','out')):
             ts(x,v)
             for f,cs in((('all',None),('sale',['sale']),('ref',['pur','buy','cost']),('skip',['skip'])) if v=='i' else (('all',None),('co',['pur','buy','cost','ins']),('priv',['priv']),('skip',['skip']))):
-                tf(x,f);L=[t for t in X if t[side] and (t['cat']!='skip' if cs is None else t['cat'] in cs)];eq(f'목록 {k} {v} {f}',[x.locator('.rows tfoot td b').first.inner_text(),x.locator('.rows tfoot td').nth(1).inner_text()],[f'합계 {len(L)}건',W(sum(t[side] for t in L))])
+                tf(x,f);L=[t for t in X if t[side] and (cs is None or t['cat'] in cs)];eq(f'목록 {k} {v} {f}',[x.locator('.rows tfoot td b').first.inner_text(),sum(num(q) for q in x.locator('.rows tbody tr[data-v] td.r').all_inner_texts())],[f'{len(L)}건',sum(t[side] for t in L)])
         x.click('nav [data-v=ti]');w(x);eq(f'십일조 화면 {k}',num(x.inner_text('#rt .t2 b')),max(0,(inn-co)//10))
         x.reload();eq('다시 열어도 같음',cat(x),{t['id']:t['cat'] for t in X})
     # 3. 창 줄이기: 창이 작아질 때 글씨가 커지지 않고, 넘치지 않음

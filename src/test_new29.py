@@ -34,7 +34,7 @@ with sync_playwright() as p:
     eq('알림 줄','7건' in x.inner_text('.dpn'),True);x.click('[data-a=dup]')
     eq('처음 체크',[x.locator('dialog label input:checked').count(),x.locator('dialog label:has-text("55,000") input').is_checked(),x.locator('dialog label:has-text("70,000") input').last.is_checked()],[6,False,True])
     x.click('dialog [data-x]');eq('취소하면 그대로',cat(x),{t['id']:t['cat'] for t in X})
-    x.click('[data-a=dup]');x.locator('dialog label:has-text("KB기업카드") input').click();eq('단추 글',x.inner_text('dialog [data-y]'),'5건 계산 안 함')
+    x.click('[data-a=dup]');x.locator('dialog label:has-text("KB기업카드") input').click();eq('단추 글',x.inner_text('dialog [data-y]'),'5건 빼기')
     # 개인으로 쓴 돈: 50만 + 30만 + 80만 + 7만 = 167만 줄어듦
     eq('줄어들 금액','1,670,000원 줄어듭니다' in x.inner_text('.dps'),True);x.click('dialog [data-y]');x.wait_for_timeout(80)
     eq('쓴 돈',s0-x.evaluate(SPEND),1670000);eq('정한 것만',{k for k,v in cat(x).items() if v!=next(t['cat'] for t in X if t['id']==k)},{'k1','m1','m2','p1','p2','r0','r1'})
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     X=[T('wa','금요일것',18,0,1000,'','a','18:40'),T('wb','토요일것',19,0,2000,'','s'),T('wc','일요일것',20,0,3000,'','a','09:05'),T('wd','월요일것',21,0,4000,'','a','12:00'),T('we','월요일둘',21,0,5000,'','a','08:00')]
     x=page(D(X));x.click('[data-a=ts][data-v=o]')
     eq('날짜 요일 시각',[[' '.join(r.locator('.dy').inner_text().split()),r.locator('.tm').inner_text()] for r in x.locator('.rows tbody tr').all()],[['21일 월','12:00'],['','08:00'],['20일 일','09:05'],['19일 토',''],['18일 금','18:40']])
-    x.click('.tsr [data-a=wd]');eq('토·일만',[names(x),x.locator('.rows tfoot td').nth(1).inner_text()],[['일요일것','토요일것'],'5,000']);x.click('.tsr [data-a=wd]');eq('풀기',len(names(x)),5)
+    x.click('.tsr [data-a=wd]');eq('토·일만',[names(x),x.inner_text('.rows tfoot').strip()],[['일요일것','토요일것'],'2건']);x.click('.tsr [data-a=wd]');eq('풀기',len(names(x)),5)
     x.locator('.rows .wd2:visible',has_text='월').first.click();eq('요일 글자를 누르면 그 요일',names(x),['월요일것','월요일둘']);eq('고른 것은 없음',x.locator('.rows input:checked').count(),0);x.click('nav [data-v=tx]');eq('메뉴를 누르면 풀림',x.evaluate('wk'),'')
     # 3. 숫자 글쇠
     x.click('[data-a=ts][data-v=o]');x.keyboard.press('1');eq('안 고르면 숫자는 아무 일 없음',set(cat(x).values()),{''})

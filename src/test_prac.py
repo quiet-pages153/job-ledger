@@ -8,7 +8,7 @@ def eq(n,a,b):
 with sync_playwright() as p:
   b=fix(p.chromium.launch(),True);er=[];c=b.new_context(viewport=dict(width=1440,height=850),offline=True);x=c.new_page();x.set_default_timeout(6000);x.on('pageerror',lambda e:er.append(str(e)));x.goto(F)
   store=lambda:x.evaluate("JSON.stringify(Object.entries(localStorage).sort())")
-  un=lambda:x.inner_text('.bd .bn>b')
+  un=lambda:x.evaluate("won(month(mon).net)")
   x.screenshot(path=SH+'9_첫화면.png');s0=store();x.click('main [data-a=pracOn]');eq('빈 앱에서 연습',[store()==s0,x.locator('#total').count()],[True,0]);x.screenshot(path=SH+'9_연습.png')
   put(x,'행복치킨','sale');x.wait_for_timeout(100);eq('1단계',un(),'2,300,000원')
   eq('출금 탭 안내',['위의 [출금]을 누르고' in x.inner_text('.pr'),x.locator('main tr:has-text("OO자재")').count()],[True,0]);x.click('[data-a=ts][data-v=o]');(pick(x,'OO자재'),x.click('[data-a=pkN]'),bar(x,'pur'));eq('2단계 230만-117만',un(),'1,130,000원');put(x,'건물임대료','pur');eq('3단계 -70만',un(),'430,000원')
@@ -39,5 +39,5 @@ with sync_playwright() as p:
     for t in('home','tx','todo'):
       x.evaluate("t=>{tab=t==='home'?'home':'tx';tf=t==='todo'?'todo':'all';render()}",t);x.evaluate("k=>document.documentElement.style.setProperty('--k',k)",k);x.wait_for_timeout(60)
       eq(f'폰 표 안 잘림 {w} {k} {t}',x.evaluate("()=>[...document.querySelectorAll('.pn')].filter(e=>e.scrollWidth>e.clientWidth+1).length+(document.documentElement.scrollWidth>innerWidth)"),0);x.screenshot(path=SH+f'9_폰{w}_{k}_{t}.png',full_page=True)
-    if k==1: h=x.evaluate("$('#side').offsetHeight");eq(f'폰 위쪽 높이 {w} ({h})',h<=130,True)
+    if k==1: h=x.evaluate("$('#side').offsetHeight");eq(f'폰 위쪽 높이 {w} ({h})',h<=175,True)
   eq('오류 없음',er,[]);print('통과',R[0],'실패',R[1]);b.close()

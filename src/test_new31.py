@@ -91,12 +91,12 @@ with sync_playwright() as p:
     X=[t('a','한빛상가',5000000,0,'sale'),t('b','어머니',200000,0,'priv'),t('c','박가상',300000,0,'debt'),t('d','가나자재',0,1000000,'pur'),t('e','가나자재',100000,0,'pur'),t('f','롯데카드',0,800000,'skip'),t('g','아파트관리비',0,600000,'priv',acc='bb'),t('h','교회',0,400000,'tithe'),t('i','박가상',0,500000,'debt'),
        t('m1','홍길동',0,250000,'skip',mv='m2',mc=''),t('m2','홍길동',250000,0,'skip',acc='bb',mv='m1',mc=''),t('k1','나라철물',0,750000,'pur',acc='ca'),t('k2','나라철물',50000,0,'pur',acc='ca'),t('k3','중앙마트',0,320000,'priv',acc='ca')]
     D=dict(v=1,jobs=[],accs=AC,txs=X,rules={},fmts={},mine=[],set={})
-    x=page(D);eq('첫 화면',[x.evaluate('[tab,mon]'),x.locator('nav button').all_inner_texts()],[['home','2026-11'],['이번 달','거래내역','내 돈','설정']]);eq('미수금 없음','미수금' in x.inner_text('body') or '업무일지' in x.inner_text('body') or '새 작업' in x.inner_text('body'),False)
-    eq('순수익 줄',[flat(x.inner_text(f'.net [data-m={k}] b')) for k in('inn','out','net')],['5,000,000','1,600,000','3,400,000원']);eq('비율','번 돈의 68%' in x.inner_text('.net'),True)
-    eq('흐름',[flat(q) for q in x.locator('.fw').all_inner_texts()],['들어온 돈매출과 그 밖에 받은 돈 5,500,000','회사자재, 외주, 경비 − 900,000','카드값카드로 쓴 돈을 낸 것 − 800,000','개인집과 가족 − 600,000','십일조 − 400,000','빌리고 갚은 돈쓴 돈 아님 − 500,000','늘어난 돈 2,300,000'])
-    eq('카드와 개인',[flat(q) for q in x.locator('.h2c>div').all_inner_texts()],['카드로 쓴 돈1,020,000원 회사 700,000 개인 320,000','개인으로 쓴 돈920,000원 통장에서 600,000 카드로 320,000'])
+    x=page(D);eq('첫 화면',[x.evaluate('[tab,mon]'),x.locator('nav button').all_inner_texts()],[['home','2026-11'],['이번 달','거래내역','사업내역','개인내역','카드내역','내 돈','설정']]);eq('미수금 없음','미수금' in x.inner_text('body') or '업무일지' in x.inner_text('body') or '새 작업' in x.inner_text('body'),False)
+    eq('순수익 줄',[flat(x.inner_text(f'.net [data-m={k}] b')) for k in('inn','out','net')],['5,000,000','1,600,000','3,400,000원']);eq('비율','수입의 68%' in x.inner_text('.net'),True)
+    eq('흐름',[flat(q) for q in x.locator('.fw').all_inner_texts()],['들어온 돈사업 수입과 그 밖에 받은 돈 5,500,000','사업 지출자재, 외주, 경비 − 900,000','카드값카드로 쓴 돈을 낸 것 − 800,000','개인 지출집과 가족 − 600,000','십일조 − 400,000','빌리고 갚은 돈쓴 돈 아님 − 500,000','늘어난 돈 2,300,000'])
+    eq('카드와 개인',[flat(q) for q in x.locator('.h2c>div').all_inner_texts()],['카드로 쓴 돈1,020,000원 사업 지출 700,000 개인 지출 320,000','개인 지출920,000원 통장에서 600,000 카드로 320,000'])
     eq('옮긴 돈','옮긴 돈 250,000원은' in x.inner_text('.hm'),True);eq('알림 없음',nts(x),[])
-    x.click('[data-v=co][data-a=dtl]');eq('어디에 썼나',flat(x.inner_text('dialog')),'회사에 쓴 돈, 통장에서 2026년 11월, 2건 900,000원 가나자재 2건 900,000 닫기');x.click('dialog [data-x]')
+    x.click('[data-v=co][data-a=dtl]');eq('어디에 썼나',flat(x.inner_text('dialog')),'사업 지출, 통장에서 2026년 11월, 2건 900,000원 가나자재 2건 900,000 닫기');x.click('dialog [data-x]')
     x.click('.seg [data-v=an]');eq('한 해',[x.inner_text('main h2'),x.locator('nav [aria-current]').inner_text(),x.locator('h3',has_text='작업내용별').count()],['한 해','이번 달',0]);x.click('.seg [data-v=home]');x.click('.hm [data-v=ti]');eq('십일조',x.evaluate('tab'),'ti');x.click('nav [data-v=home]')
     # 무작위 자료로 '들어온 돈 − 줄들 = 통장 입금 − 통장 출금'과 '매입 = 통장 회사 + 카드 회사 + 현금 회사'
     eq('언제나 맞음',x.evaluate("""()=>{let s=7,bad=0;const r=n=>(s=s*16807%2147483647)%n,C=Object.keys(CAT).concat('');for(let k=0;k<400;k++){S.accs=[{id:'a',type:'bank',name:'a',bank:'',last4:''},{id:'b',type:'bank',name:'b',bank:'',last4:''},{id:'c',type:'card',name:'c',bank:'롯데카드',last4:''},{id:'h',type:'cash',name:'h',bank:'',last4:''}];S.txs=Array.from({length:25},(_,i)=>{const o=r(2),v=1+r(99999);return{id:'x'+i,acc:'abch'[r(4)],date:'2026-1'+(r(2))+'-0'+(1+r(9)),time:'',desc:['롯데카드','가','나'][r(3)],memo:'',in:o?0:v,out:o?v:0,key:'',apv:'',cat:C[r(C.length)],job:'',nox:0}});
@@ -107,7 +107,7 @@ with sync_playwright() as p:
     x=page();imp(x,bank('g1.xlsx',A,g));home(x,'2026-11');eq('이어짐',[t for t in nts(x) if '잔액' in t],[])
     x=page();imp(x,bank('g2.xlsx',A,g[:3]),bank('g3.xlsx',A,g[4:],9000000+100000-30000-50000-20000));home(x,'2026-11');eq('빠진 거래',[t for t in nts(x) if '잔액' in t],['국민은행 11월 8일에서 잔액이 이어지지 않습니다. 빠진 거래가 있는지 봐 주세요'])
     # 빈 앱, 업무일지를 쓰던 사람
-    x=page();eq('빈 앱',[x.evaluate('tab'),x.locator('nav button').count(),x.locator('main .drop').count()],['home',4,1])
+    x=page();eq('빈 앱',[x.evaluate('tab'),x.locator('nav button').count(),x.locator('main .drop').count()],['home',7,1])
     x=page(dict(D,jobs=J));eq('작업이 있으면 그대로 보임',[x.evaluate('tab'),x.locator('nav button').all_inner_texts()[:3],x.locator('#total').count()],['tab',['이번 달','업무일지','달력보기'],1])
     # 폭과 큰 글씨: 넘치거나 잘리는 곳
     for w,h,z in((1920,950,1),(1366,700,1),(1024,768,1),(768,900,1),(390,800,1),(360,740,1),(360,740,1.3),(360,740,1.5)):

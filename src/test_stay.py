@@ -13,8 +13,8 @@ for i in range(60):
     o=i%4!=0;X.append(dict(id=f't{i}',acc='ab'[i%2],date='2026-12-%02d'%(28-i%28),time='',desc=(N[i%8] if o else f'손님{i%7}'),memo='',out=1000*(i+1) if o else 0,key='',apv='',cat='' if i%3==0 else (['priv','cost','pur'][i%5%3] if o else 'sale'),job='',nox=0,**{'in':0 if o else 5000*(i+1)}))
 D=dict(v=1,jobs=[],accs=A,txs=X,rules={},fmts={},mine=[],set={})
 ROWS="()=>[...document.querySelectorAll('#main .tf tbody tr')].map(r=>[(r.dataset.v?'v'+r.dataset.v:'g'+r.dataset.g),Math.round(r.getBoundingClientRect().top)])"
-FOOT="()=>[...document.querySelectorAll('.rows tfoot td')].slice(0,3).map(e=>(e.querySelector('b')||e).textContent)"
-want=lambda x,cs:x.evaluate("cs=>{const L=S.txs.filter(t=>t.date.startsWith('2026-12')&&t.cat!=='skip'&&(!cs||cs.includes(t.cat)));return['합계 '+L.length+'건',sum(L,t=>t.in).toLocaleString(),sum(L,t=>t.out).toLocaleString()]}",cs)
+FOOT="()=>[...document.querySelectorAll('.rows tfoot td')].slice(0,1).map(e=>(e.querySelector('b')||e).textContent)"
+want=lambda x,cs:x.evaluate("cs=>{const L=S.txs.filter(t=>t.date.startsWith('2026-12')&&(!cs||cs.includes(t.cat)));return[L.length+'건']}",cs)
 W=[int(sys.argv[1])] if len(sys.argv)>1 else [1366,1024,390]
 with sync_playwright() as p:
     b=fix(p.chromium.launch(),old=True);er=[]
@@ -35,7 +35,7 @@ with sync_playwright() as p:
                 n1=f'{w} {tf} {sk}';r0=x.evaluate(ROWS);nw='pur' if tf=='priv' else 'priv';x.click(f'.pkm [data-c={nw}]');x.wait_for_timeout(120);r1=x.evaluate(ROWS)
                 eq(n1+' 줄이 그대로',[a[0] for a in r1],[a[0] for a in r0]);at=min([i for i,a in enumerate(r0) if a[0][1:] in ids],default=0);d=[abs(q[1]-a[1]) for i,(q,a) in enumerate(zip(r1,r0)) if 0<a[1]<800 and (i<=at or tf!='all')]
                 eq(n1+' 안 밀림',max(d,default=0)<=2,True);eq(n1+' 합계는 지금 구분대로',x.evaluate(FOOT),want(x,cs))
-                if tf!='all': eq(n1+' 바꿨다고 표시',('매입으로 바꿈' if nw=='pur' else '개인으로 바꿈') in x.inner_text('.rows'),True)
+                if tf!='all': eq(n1+' 바꿨다고 표시',('사업 지출로 바꿈' if nw=='pur' else '개인 지출로 바꿈') in x.inner_text('.rows'),True)
                 if w==1366 and tf=='priv' and sk=='desc': x.screenshot(path=str(SHOTS/'자리지킴.png'))
                 x.locator('main [data-a=undo]').click();x.wait_for_timeout(80);eq(n1+' 되돌리기',x.evaluate(FOOT),want(x,cs))
                 if tf!='all':

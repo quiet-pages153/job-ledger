@@ -98,12 +98,12 @@ with sync_playwright() as p:
   # 7. 인쇄: 표로 전부, 합계가 화면과 같음, 끝나면 사라짐
   x=page(d=dict(g,jobs=[dict(id=f'r{i}',client=f'거래처{i}',work='간판',memo='',stage=2,site='2026-12-01',amount=1000+i,pays=[]) for i in range(230)]));pr=lambda:x.evaluate("()=>{dispatchEvent(new Event('beforeprint'));const s=document.querySelector('#ps'),o=s?[s.querySelectorAll('tbody tr').length,[...s.querySelectorAll('tfoot td')].map(e=>e.textContent),s.querySelectorAll('button').length]:null;dispatchEvent(new Event('afterprint'));return[o,!!document.querySelector('#ps'),document.body.className]}")
   eq('업무일지 인쇄',pr(),[[230,['합계 230건',f'{sum(1000+i for i in range(230)):,}','0',f'{sum(1000+i for i in range(230)):,}',''],0],False,'']);x.click('nav [data-v=tx]');only(x,'all');eq('거래내역 인쇄',pr()[0][:2],[14,['합계 14건','1,340,000','1,120,000','']]);x.click('nav [data-v=ti]');eq('십일조 인쇄',pr()[0][2],0);x.click('nav [data-v=an]');eq('분석은 도표 그대로',pr(),[None,False,''])
-  # 8. 위쪽 정산: 네 화면에 한 번씩, 큰 금액도 안 잘림
+  # 8. 위쪽 정산: 세 화면에 한 번씩, 큰 금액도 안 잘림
   big=dict(g,jobs=[dict(id='h',client='큰곳',work='간판',memo='',stage=2,site='2026-12-01',amount=92000000,pays=[])],txs=[tx(1,'b','05','큰곳',0,88000000,'sale'),tx(2,'b','06','자재',90000000,0,'buy')])
   for w in(360,1100,1440):
     x=page(w,800,d=big)
-    for t in('tab','cal','tx','an'):
-      x.evaluate("t=>{tab=t;tf='all';mon='2026-12';render()}",t);eq(f'정산 {w} {t}',x.evaluate("()=>[document.querySelectorAll('.bd').length,...['.bi>b','.bo>b','.bn>b'].map(k=>document.querySelector('.bd '+k).textContent),[...document.querySelectorAll('.bd b,#total,main td.r')].filter(e=>e.scrollWidth>e.clientWidth+1).length,document.documentElement.scrollWidth<=innerWidth]"),[1,*([('88,000,000','90,000,000')] if t=='tx' else [('88,000,000원','90,000,000원')])[0],'-2,000,000원',0,True])
+    for t in('tab','cal','an'):
+      x.evaluate("t=>{tab=t;tf='all';mon='2026-12';render()}",t);eq(f'정산 {w} {t}',x.evaluate("()=>[document.querySelectorAll('.bd').length,...['.bi>b','.bo>b','.bn>b'].map(k=>document.querySelector('.bd '+k).textContent),[...document.querySelectorAll('.bd b,#total,main td.r')].filter(e=>e.scrollWidth>e.clientWidth+1).length,document.documentElement.scrollWidth<=innerWidth]"),[1,'88,000,000원','90,000,000원','-2,000,000원',0,True])
   # 5. 300줄, 화면 폭
   x=page();opn(x);x.evaluate(PASTE,[0,0,'\n'.join(f'가게{i}\t일\t{i*1000}' for i in range(1,311))]);eq('300줄까지',['10줄은' in x.inner_text('.gi'),x.locator('.gs b').first.inner_text()],[True,'300건']);save(x);eq('300건 저장',[len(S(x)['jobs']),x.evaluate('sum(S.jobs,j=>j.amount)')],[300,45150000])
   for w,h in((360,740),(1100,700),(1440,850)):

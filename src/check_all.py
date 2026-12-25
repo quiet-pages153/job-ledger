@@ -2,13 +2,13 @@
 py -3 src/check_all.py          전부 (돈, 엑셀, 단추, 사용성)
 py -3 src/check_all.py 사용성    사용성만
 py -3 src/check_all.py test_xls  그 시험만
-4개씩 함께 돌리고, 마지막에 표로 알려 준다. 자세한 결과는 임시 폴더의 job-ledger-test/결과"""
+6개씩 함께 돌리고, 마지막에 표로 알려 준다. 자세한 결과는 임시 폴더의 job-ledger-test/결과"""
 import os,re,subprocess,sys,tempfile,time,pathlib
 from concurrent.futures import ThreadPoolExecutor
 SRC=pathlib.Path(__file__).resolve().parent;OUT=pathlib.Path(tempfile.gettempdir())/'job-ledger-test'/'결과';OUT.mkdir(parents=True,exist_ok=True)
 # 화면 점검은 PC만(390은 휴대폰이라 뺌)
 USE=['test_use a','test_use b','test_use c']
-ALL=['test_mix 0 15','test_mix 15 30','test_mix 30 45','test_app','test_money 0 2','test_money 3 5','test_money 6 8','test_money 9 10','test_my 0 30','test_my 30 60','test_xls 1','test_xls 2','test_side','test_grid','test_new32','test_new31','test_new30','test_new29','test_stay 1366','test_stay 1024','test_prac','test_pay','test_month','test_pwa']
+ALL=['test_mix 0 15','test_mix 15 30','test_mix 30 45','test_app','test_money 0 2','test_money 3 5','test_money 6 8','test_money 9 10','test_my 0 30','test_my 30 60','test_xls 1','test_xls 2','test_side','test_grid','test_new33','test_new32','test_new31','test_new30','test_new29','test_stay 1366','test_stay 1024','test_prac','test_pay','test_month','test_pwa']
 def run(t):
     a=t.split();s=time.time();f=OUT/(t.replace(' ','_')+'.txt');e=dict(os.environ,PYTHONIOENCODING='utf-8',PYTHONPATH=str(SRC/'시험자료'/'pylib'))
     try: r=subprocess.run([sys.executable,str(SRC/(a[0]+'.py')),*a[1:]],cwd=SRC.parent,env=e,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=420);o,c=r.stdout.decode('utf-8','replace'),r.returncode
@@ -18,7 +18,7 @@ def run(t):
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     w=[a for a in sys.argv[1:] if a!='사용성'];L=USE if '사용성' in sys.argv else [t for t in USE+ALL if t.split()[0] in w] or USE+ALL;s=time.time();n=0
-    with ThreadPoolExecutor(4) as x:
+    with ThreadPoolExecutor(6) as x:
         for t,c,bad,d,o in x.map(run,L):
             good=not c and not bad;n+=not good;print('좋음' if good else '문제',t,f'{d:.0f}초',flush=True)
             for l in bad[:12]: print('     ',l[:200])

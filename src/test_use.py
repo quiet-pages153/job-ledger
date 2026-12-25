@@ -91,7 +91,7 @@ with sync_playwright() as p:
     # 새로고침해도 그대로
     x.reload();ok('껐다 켜도 그대로',x.evaluate("JSON.stringify(month('2026-12'))")==a0)
     # ---------- 2 눌러 보기
-    SCR=[('home',''),('tx',"tf='todo';TS='i'"),('tx',"tf='all';TS='o'"),('my',''),('set','')];tot=0
+    SCR=[('home',''),('biz',''),('prv',''),('crd',''),('tx',"tf='todo';TS='i'"),('tx',"tf='all';TS='o'"),('my',''),('set','')];tot=0
     KEY="()=>[...document.querySelectorAll('nav button,main button,#rt button,main tr[data-a],main summary')].map((e,i)=>{const r=e.getBoundingClientRect();return{i,a:e.dataset.a||'',v:e.dataset.v||e.dataset.c||'',t:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,24),d:!!e.disabled,s:r.width>0&&r.height>0&&(e.checkVisibility()||!!e.closest('details')),cur:e.getAttribute('aria-current')==='page'||e.getAttribute('aria-pressed')==='true'}})"
     SNAP="()=>{const f=[...document.querySelectorAll('input,select,textarea,details')].map(e=>e.checked+'|'+e.value+'|'+e.open).join();return document.body.innerHTML+f+scrollY+(window.__p||'')+document.documentElement.outerHTML.length+document.documentElement.getAttribute('style')}"
     for st in([FULL] if 'a' in PART else [])+([BASE] if 'b' in PART else []):

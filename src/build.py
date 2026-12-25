@@ -1,6 +1,6 @@
 """python src/build.py -> 맨 위 폴더(깃허브에 올릴 파일), 자료/심플장부_vN.html(더블클릭용). 버전은 V 한 곳만 고친다."""
 import base64,pathlib,json
-V='32';APP='job-ledger'
+V='33';APP='job-ledger'
 R=pathlib.Path(__file__).resolve().parent;D=R.parent;L=R/'lib';Z=D/'자료';Z.mkdir(exist_ok=True)
 put=lambda f,t:f.write_text(t,encoding='utf-8',newline='\n')
 rd=lambda f:(R/f).read_text(encoding='utf-8')
@@ -10,7 +10,7 @@ note=rd('notes.txt').strip()
 def page(web):
     csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:"+(" 'self'" if web else '')+"; font-src data:; connect-src "+("'self'; manifest-src 'self'; worker-src 'self'" if web else "'none'")+"; form-action 'none'"
     link='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#12305c"><meta name="robots" content="noindex">' if web else ''
-    js=rd('app.js').replace('__TX__',rd('tx.js')+rd('home.js')).replace('__MY__',rd('my.js')).replace('__OUT__',rd('out.js')+rd('grid.js')).replace('__PWA__',rd('pwa.js').replace('__NOTE__',json.dumps(note,ensure_ascii=False))).replace('__V__',V).replace('__LOGO__',base64.b64encode((R/'logo.png').read_bytes()).decode())
+    js=rd('app.js').replace('__TX__',rd('tx.js')+rd('home.js')+rd('see.js')).replace('__MY__',rd('my.js')).replace('__OUT__',rd('out.js')+rd('grid.js')).replace('__PWA__',rd('pwa.js').replace('__NOTE__',json.dumps(note,ensure_ascii=False))).replace('__V__',V).replace('__LOGO__',base64.b64encode((R/'logo.png').read_bytes()).decode())
     return f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="app-id" content="{APP}"><title>심플장부</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">{link}
 <!-- 글꼴 SUIT (SIL Open Font License 1.1), 엑셀 읽기 SheetJS (Apache License 2.0) -->
