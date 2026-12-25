@@ -67,13 +67,13 @@ with sync_playwright() as p:
   def tmp(*a): # 잠깐 쓰는 창. 앞의 것을 닫아 메모리가 쌓이지 않게 한다
     while tmpW: tmpW.pop().context.close()
     tmpW.append(page(*a));return tmpW[0]
-  hero=lambda x:[N(x.locator('.my3 .b2').nth(i).inner_text()) for i in range(3)];S=lambda x:json.loads(x.evaluate("localStorage.getItem('job-ledger-data')"));go=lambda x:x.click('nav [data-v=my]')
+  hero=lambda x:[N(x.locator('.my3 b').nth(i).inner_text()) for i in(2,1,0)];S=lambda x:json.loads(x.evaluate("localStorage.getItem('job-ledger-data')"));go=lambda x:x.click('nav [data-v=my]')
   def load(x,d): x.evaluate("d=>localStorage.setItem('job-ledger-data',d)",json.dumps(d));x.reload();go(x)
   # 1. 무작위 자료
   x=page();lo,hi=map(int,sys.argv[1:3]) if len(sys.argv)>2 else (0,60)
   for s in range(lo,hi):
     d=make(random.Random(s));load(x,d);t=truth(d);eq(f'위 세 금액 {s}',hero(x),[t['dec'],t['rest'],t['mon']]);x.click('[data-a=mT][data-v=use]')
-    eq(f'카드값 {s}',[x.evaluate("k=>sum(cards().map(a=>cardBill(a)),b=>b[k])",k) for k in('priv','biz','etc')],t['card']);B=[N(e) for e in x.locator('.myu .pn > .b2').all_inner_texts()];eq(f'쓴 돈·카드값 화면 {s}',B,[t['now'],sum(t['card'])]);txt=x.inner_text('.myu');eq(f'지난달 비교 {s}',[f"{abs(t['prev']-t['now']):,}원" in txt,f"{t['year']:,}원" in txt],[True,True])
+    eq(f'카드값 {s}',[x.evaluate("k=>sum(cards().map(a=>cardBill(a)),b=>b[k])",k) for k in('priv','biz','etc')],t['card']);B=[N(e) for e in x.locator('main h3 .b2').all_inner_texts()];eq(f'쓴 돈·카드값 화면 {s}',B,[t['now'],sum(t['card'])]);txt=x.inner_text('main');eq(f'지난달 비교 {s}',[f"{abs(t['prev']-t['now']):,}원" in txt,f"{t['year']:,}원" in txt],[True,True])
     if R[1]>4: break
   c0=S(x);x.reload();eq('다시 열어도 같음',x.evaluate('JSON.stringify(clean(S))===JSON.stringify(S)'),True)
   # 2. 화면으로 적기, 손계산
@@ -81,22 +81,22 @@ with sync_playwright() as p:
   x.click('.drop [data-v=loan]');x.click('[data-w=""]');x.fill('[name=name]','전세 대출');x.fill('[name=now]','30000000');x.fill('[name=jan]','36000000');x.fill('[name=amt]','600000');x.fill('[name=day]','20');ok();eq('대출 3600만→3000만',hero(x),[6000000,30000000,600000]);eq('이자 60만×12-600만',x.evaluate("loanY(S.mine[0],2026).int"),1200000)
   x.click('[data-a=mNew]');x.click('[data-k=inst]');x.fill('[name=name]','냉장고');x.fill('[name=pr]','1200000');x.fill('[name=n]','12');x.fill('[name=day]','5');x.fill('[name=from]','2026-07');ok();eq('할부 12번 중 6번',hero(x),[6600000,30600000,700000])
   x.click('[data-a=mNew]');x.click('[data-k=fix]');x.click('[data-p="12"]');x.fill('[name=name]','자동차 보험');x.fill('[name=amt]','840000');x.fill('[name=mon]','3');x.fill('[name=day]','10');ok();eq('1년 84만은 달 7만',hero(x),[6600000,30600000,770000])
-  x.click('.mr [data-a=mB]');x.fill('[name=b0]','29500000');ok();eq('남은 금액 고치기',[hero(x),x.inner_text('.um')],[[7100000,30100000,770000],'빚이 500,000원 줄었습니다']);x.click('main [data-a=undo]');eq('되돌리기',hero(x)[0],6600000)
-  x.click('.mr [data-a=mB]');x.fill('[name=b0]','300000000');x.click('dialog button.p');x.wait_for_timeout(80);eq('0 하나 더 적으면 물음','늘었습니다' in x.locator('dialog').last.inner_text(),True);x.locator('dialog').last.locator('[data-x]').click();x.wait_for_timeout(60);x.locator('dialog [data-x]').click();eq('취소하면 그대로',hero(x)[1],30600000)
-  x.click('.mr [data-a=mB]');x.fill('[name=b0]','0');ok();eq('다 갚음',[hero(x),'다 갚음' in x.inner_text('main')],[[36600000,600000,170000],True]);x.click('main [data-a=undo]')
+  x.locator('.rows td [data-a=mB]').first.click();x.fill('[name=b0]','29500000');ok();eq('남은 금액 고치기',[hero(x),x.inner_text('.um')],[[7100000,30100000,770000],'빚이 500,000원 줄었습니다']);x.click('main [data-a=undo]');eq('되돌리기',hero(x)[0],6600000)
+  x.locator('.rows td [data-a=mB]').first.click();x.fill('[name=b0]','300000000');x.click('dialog button.p');x.wait_for_timeout(80);eq('0 하나 더 적으면 물음','늘었습니다' in x.locator('dialog').last.inner_text(),True);x.locator('dialog').last.locator('[data-x]').click();x.wait_for_timeout(60);x.locator('dialog [data-x]').click();eq('취소하면 그대로',hero(x)[1],30600000)
+  x.locator('.rows td [data-a=mB]').first.click();x.fill('[name=b0]','0');ok();eq('다 갚음',[hero(x),'다 갚음' in x.inner_text('main')],[[36600000,600000,170000],True]);x.click('main [data-a=undo]')
   x.click('[data-a=mT][data-v=goal]');x.locator('main [data-a=mNew]').first.click();x.fill('[name=name]','1년 기부');x.click('[data-g=give]');x.fill('[name=amt]','1200000');x.fill('[name=to]','2027-11');ok();has=lambda q:q in x.inner_text('main');eq('기부 목표 12달',has('매달 100,000씩이면 됨'),True)
   x.click('[data-a=mG]');eq('넣을 금액 미리 채움',x.input_value('[name=amt]'),'100,000');x.fill('[name=amt]','200000');ok();eq('기부 넣기',[has('200,000'),x.evaluate("goalI(S.mine.find(x=>x.k==='goal'))")],[True,dict(got=200000,rest=1000000,n=12,per=83334)])
   x.locator('main [data-a=mNew]').first.click();x.fill('[name=name]','빚 1000만 줄이기');x.click('[data-g=debt]');x.fill('[name=amt]','10000000');ok();eq('빚 목표는 저절로',x.evaluate("goalI(S.mine.find(x=>x.g==='debt'&&x.k==='goal')).got"),6600000);eq('목표가 위 금액을 안 바꿈',hero(x),[6600000,30600000,770000])
   x.locator('main [data-a=mNew]').first.click();x.click('[data-k=asset]');x.fill('[name=name]','예금');x.fill('[name=now]','5000000');ok();eq('재산-빚',has('-25,600,000'),True)
   eq('회사 정산에 안 섞임',x.evaluate("[month('2026-12').net,month('2026-12').exp,month('2026-12').tithe]"),[0,0,0])
-  x.click('[data-a=mHide]');eq('가리기',[bool(re.search(r'\d{3},\d{3}',x.inner_text('main'))),x.locator('.my3 .b2').first.inner_text()],[False,'●●●원']);x.click('[data-a=mHide]')
+  x.click('[data-a=mHide]');eq('가리기',[bool(re.search(r'\d{3},\d{3}',x.inner_text('main'))),x.locator('.my3 b').first.inner_text()],[False,'●●●원']);x.click('[data-a=mHide]')
   # 백업과 엑셀
-  x.click('nav [data-v=set]');x.evaluate("()=>{M.mode='down'}")
+  (x.click('nav [data-v=set]'),x.click('[data-a=st][data-v=save]'));x.evaluate("()=>{M.mode='down'}")
   with x.expect_download() as f: x.locator('#rt [data-a=backup],main [data-a=backup]').first.click()
   bk=TMP/'my.json';f.value.save_as(bk);s1=S(x)['mine']
   with x.expect_download() as f: x.evaluate('toXlsx()')
   import openpyxl;f.value.save_as(TMP/'my.xlsx');w=openpyxl.load_workbook(TMP/'my.xlsx');eq('엑셀 내 돈',[w.sheetnames[-1],w['내 돈'].max_row,w['내 돈']['C2'].value],['내 돈',7,30000000])
-  y=page();y.click('nav [data-v=set]')
+  y=page();(y.click('nav [data-v=set]'),y.click('[data-a=st][data-v=save]'))
   with y.expect_file_chooser() as f: y.locator('[data-a=restore]').first.click()
   f.value.set_files(bk);y.wait_for_timeout(300);y.click('dialog [data-y]');y.wait_for_timeout(200);eq('백업 불러오기',S(y)['mine'],s1);go(y);eq('불러온 금액',hero(y),[6600000,30600000,770000])
   # 잘못 적기
@@ -140,17 +140,17 @@ with sync_playwright() as p:
   t=lambda i,out,apv,**k:dict(id=i,acc='c',date='2026-12-0'+i,time='',desc='가게',memo='',out=out,key='',apv=apv,cat='priv',job='',nox=0,**{'in':0},**k);base=dict(v=1,jobs=[],accs=[dict(id='c',name='카드',bank='',last4='',type='card',pay=dict(d=14,c=31,o=1))],rules={},fmts={},mine=[],set={})
   load(z,{**base,'txs':[t('1',100000,'7',mo=10),t('2',100000,'8'),t('3',-100000,'8')]});eq('일시불 환불은 할부를 안 지움',[hero(z)[1],z.evaluate("cardBill(S.accs[0]).sum")],[100000,10000])
   # 백업 불러오기 전 자료로 되돌리기, 저장 공간 부족
-  z=tmp();go(z);z.click('.drop [data-v=fix]');z.fill('[name=name]','옛 자료');z.fill('[name=amt]','1000');z.fill('[name=day]','5');z.click('dialog button.p');z.wait_for_timeout(100);old=S(z);z.click('nav [data-v=set]')
+  z=tmp();go(z);z.click('.drop [data-v=fix]');z.fill('[name=name]','옛 자료');z.fill('[name=amt]','1000');z.fill('[name=day]','5');z.click('dialog button.p');z.wait_for_timeout(100);old=S(z);(z.click('nav [data-v=set]'),z.click('[data-a=st][data-v=save]'))
   with z.expect_file_chooser() as f: z.locator('[data-a=restore]').first.click()
-  f.value.set_files(bk);z.wait_for_selector('dialog [data-y]');z.click('dialog [data-y]');z.wait_for_timeout(400);new=S(z);z.reload();z.click('nav [data-v=set]');z.click('[data-a=unrest]');z.wait_for_selector('dialog [data-y]');z.click('dialog [data-y]');z.wait_for_timeout(400);eq('불러오기 전으로',[S(z)==old,new==old],[True,False]);z.click('[data-a=unrest]');z.wait_for_selector('dialog [data-y]');z.click('dialog [data-y]');z.wait_for_timeout(400);eq('다시 바꾸기',[q for q in zip(S(z)['mine'],new['mine']) if q[0]!=q[1]]+[S(z)==new],[True])
+  f.value.set_files(bk);z.wait_for_selector('dialog [data-y]');z.click('dialog [data-y]');z.wait_for_timeout(400);new=S(z);z.reload();(z.click('nav [data-v=set]'),z.click('[data-a=st][data-v=save]'));z.click('[data-a=unrest]');z.wait_for_selector('dialog [data-y]');z.click('dialog [data-y]');z.wait_for_timeout(400);eq('불러오기 전으로',[S(z)==old,new==old],[True,False]);z.click('[data-a=unrest]');z.wait_for_selector('dialog [data-y]');z.click('dialog [data-y]');z.wait_for_timeout(400);eq('다시 바꾸기',[q for q in zip(S(z)['mine'],new['mine']) if q[0]!=q[1]]+[S(z)==new],[True])
   z.evaluate("()=>{commit(()=>S.mine=[],'지움');Storage.prototype.setItem0=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw Error('full')}}");z.click('main [data-a=undo]');z.wait_for_timeout(100);eq('저장 못 하면 되돌렸다고 안 함',['되돌리지 못했습니다' in z.inner_text('dialog'),z.evaluate('S.mine.length')],[True,0]);z.evaluate("()=>{Storage.prototype.setItem=Storage.prototype.setItem0}");z.click('dialog [data-y]');z.wait_for_timeout(100);z.click('main [data-a=undo]');z.wait_for_timeout(100);eq('다시 누르면 됨',S(z)==new,True)
   # 백업 비밀번호
-  y=page();go(y);y.click('.drop [data-v=fix]');y.fill('[name=name]','통신비');y.fill('[name=amt]','55000');y.fill('[name=day]','25');y.click('dialog button.p');y.wait_for_timeout(100);eq('곧 나갈 돈','12월 25일 통신비' in ' '.join(y.inner_text('#rt').split()),True);y.click('nav [data-v=set]');y.click('[data-a=lock]')
+  y=page();go(y);y.click('.drop [data-v=fix]');y.fill('[name=name]','통신비');y.fill('[name=amt]','55000');y.fill('[name=day]','25');y.click('dialog button.p');y.wait_for_timeout(100);eq('곧 나갈 돈','31일 안에 나갈 돈 날짜 이름 금액 12월 25일 통신비 55,000' in ' '.join(y.inner_text('main').split()),True);(y.click('nav [data-v=set]'),y.click('[data-a=st][data-v=save]'));y.click('[data-a=lock]')
   y.fill('[name=p1]','짧음');y.click('dialog button.p');eq('짧은 비밀번호','8글자' in y.inner_text('.er'),True);y.fill('[name=p1]','시험용-열쇠-하나');y.fill('[name=p2]','시험용-열쇠-둘');y.click('dialog button.p');eq('다른 비밀번호','다릅니다' in y.inner_text('.er'),True);y.fill('[name=p2]','시험용-열쇠-하나');y.click('dialog button.p');y.wait_for_selector('.code',timeout=15000);code=y.inner_text('.code');y.click('dialog [data-y]');eq('적었다고 해야 넘어감',y.locator('.code').count(),1);y.click('#wr');y.click('dialog [data-y]');y.evaluate("()=>{M.mode='down'}")
-  with y.expect_download() as f: y.click('#rt [data-a=backup]')
+  with y.expect_download() as f: y.click('main [data-a=backup]')
   lk=TMP/'lock.json';f.value.save_as(lk);t=lk.read_text(encoding='utf-8');eq('잠긴 파일에 내용 없음',['통신비' in t,'55000' in t,'"dk"' in t,json.loads(t)['app']],[False,False,False,'job-ledger']);want=S(y)
   def opn(q):
-    q.click('nav [data-v=set]')
+    (q.click('nav [data-v=set]'),q.click('[data-a=st][data-v=save]'))
     with q.expect_file_chooser() as f: q.locator('[data-a=restore]').first.click()
     f.value.set_files(lk);q.wait_for_selector('[name=pw]')
   def tryp(q,v): q.fill('[name=pw]',v);q.click('dialog button.p');q.wait_for_function("()=>!document.querySelector('.er')?.textContent.includes('여는 중')",timeout=20000);q.wait_for_timeout(150)
@@ -162,10 +162,10 @@ with sync_playwright() as p:
     x.click(f'nav [data-v={t}]')
     with x.expect_download() as f: (more(x,'xview') if t=='tx' else x.click('main [data-a=xview]'))
     f.value.save_as(TMP/'v.xlsx');w=openpyxl.load_workbook(TMP/'v.xlsx');return f.value.suggested_filename,w
-  n,w=ex('tx');s=w['거래내역'];eq('거래내역 엑셀',[n,s.cell(s.max_row,1).value,s.cell(s.max_row,6).value,s.max_row-2],['심플장부-거래내역-2026년-12월-2026-12-22.xlsx','합계',x.evaluate("sum(txRows(),t=>t.out)"),x.evaluate("txRows().length")])
+  n,w=ex('tx');s=w['거래내역'];eq('거래내역 엑셀',[n,s.cell(s.max_row,1).value,s.cell(s.max_row,6).value,s.max_row-2],['심플장부-거래내역-2026년-12월-모든-통장·카드-2026-12-22.xlsx','합계',x.evaluate("sum(txRows(),t=>t.out)"),x.evaluate("txRows().length")])
   x.fill('#q','가게25');eq('찾은 것만',x.evaluate('txRows().length'),11);x.fill('#q','')
   x.evaluate("()=>{mt='use'}");n,w=ex('my');eq('쓴 돈 엑셀',[w['쓴 돈'].cell(w['쓴 돈'].max_row,4).value,w['카드값 예상']['G2'].value],[x.evaluate("sum(spend(mon),spv)"),x.evaluate("cardBill(S.accs[0]).sum")])
-  x.click('nav [data-v=tx]');x.evaluate("()=>{window.print=()=>{dispatchEvent(new Event('beforeprint'));window.pr=document.querySelectorAll('main tbody tr').length;dispatchEvent(new Event('afterprint'))}}");more(x,'print');eq('인쇄는 전부, 끝나면 원래대로',[x.evaluate('pr')==x.evaluate('txRows().length'),x.evaluate('limit')],[True,200])
+  x.click('nav [data-v=tx]');x.evaluate("()=>{window.print=()=>{dispatchEvent(new Event('beforeprint'));window.pr=document.querySelectorAll('main tbody tr').length;dispatchEvent(new Event('afterprint'))}}");more(x,'print');eq('인쇄는 전부, 끝나면 원래대로',[x.evaluate('pr')==x.evaluate('txRows().length'),x.evaluate('limit')],[True,300])
   x.click('nav [data-v=an]');g=lambda:x.evaluate("()=>[...document.querySelectorAll('.yg>*')].filter(e=>e.offsetWidth).length");n=g();x.emulate_media(media='print');eq('분석 인쇄에서 칸이 안 밀림',g(),n);x.emulate_media(media='screen')
   # 분석 선 도표: 점의 높이를 거꾸로 금액으로 바꿔 파이썬 정답과 맞춘다
   G="()=>{const Y=[...document.querySelectorAll('.yx span')].map(e=>[parseFloat(e.style.bottom),+e.textContent.replace(/,/g,'')*1e4]),a=Y[0],b=Y[Y.length-1];return[...document.querySelectorAll('.pd')].map(e=>[e.dataset.k,+e.dataset.m,Math.round(a[1]+(parseFloat(e.style.bottom)-a[0])/(b[0]-a[0])*(b[1]-a[1]))])}"
@@ -183,14 +183,13 @@ with sync_playwright() as p:
   J=[dict(id='j',client='행복치킨',work='간판',amount=2300000,stage=2,site='2026-12-02',due='',created='2026-12-01',memo='',pays=[])]
   load(z,dict(v=1,jobs=J,accs=[dict(id='c',name='통장',bank='',last4='',type='bank'),dict(id='k',name='카드',bank='',last4='',type='card')],rules={},fmts={},mine=[],set={},txs=[T('1','행복치킨',2300000,0),T('2','모르는손님',500000,0),T('3','친구',70000,0),T('4','가게',0,10000),T('5','가게',0,20000),T('6','전기',0,30000),T('7','마트',0,40000),T('8','건강공단',0,50000),T('9','옮김',0,60000),T('a','카드환불',9000,0,acc='k')]))
   z.click('nav [data-v=tx]');only(z,'todo');w=lambda:z.wait_for_timeout(120);C=lambda:{t['id']:t['cat'] for t in S(z)['txs']}
-  for n in('행복치킨','모르는손님','친구'): pick(z,n);eq('입금 단추 '+n,[q.replace('\n','') for q in z.locator('.pkm button').all_inner_texts()],['1사업 수입','2환불','3개인 수입','4내 통장으로 옮김','5빌리고 갚은 돈']);pick(z,n)
-  put(z,'모르는손님','sale');w();eq('작업표에 없으면 바로 매출',[C()['2'],z.locator('dialog[open]').count(),z.inner_text('#total'),'미수금은 그대로' in z.inner_text('.um')],['sale',0,'2,300,000원',True]);row(z,'모르는손님').locator('.who').click();eq('작업 찾기 단추',[z.locator('dialog [data-do=pick]').count(),z.locator('dialog [data-do=mk]').count()],[1,1]);z.click('dialog [data-x]')
+  for n in('행복치킨','모르는손님','친구'): pick(z,n);eq('입금 단추 '+n,cats(z),['사업 수입','개인 수입','내 통장에서 옮김','빌린 돈','환불받은 돈']);pick(z,n)
+  put(z,'모르는손님','sale');w();eq('작업표에 없으면 바로 매출',[C()['2'],z.locator('dialog[open]').count(),z.inner_text('#total'),'미수금은 그대로' in z.inner_text('.pkn')],['sale',0,'2,300,000원',True]);only(z,'all');row(z,'모르는손님').locator('.who').click();eq('작업 찾기 단추',[z.locator('dialog [data-do=pick]').count(),z.locator('dialog [data-do=mk]').count()],[1,1]);z.click('dialog [data-x]');only(z,'todo')
   z.evaluate('pk.clear();render()');put(z,'행복치킨','sale');w();z.click('dialog [data-n]');w();eq('아닙니다: 매출만',[C()['1'],z.inner_text('#total')],['sale','2,300,000원']);z.click('main [data-a=undo]');w();z.evaluate('pk.clear();render()');put(z,'행복치킨','sale');w();z.click('dialog [data-y]');w();eq('맞습니다: 매출과 미수금',[C()['1'],z.inner_text('#total'),z.evaluate("month('2026-12').inn")],['sale','0원',2800000])
   put(z,'친구','priv');put(z,'카드환불','priv');w();eq('개인 입금',[C()['3'],C()['a'],z.evaluate("month('2026-12').inn")],['priv','priv',2800000])
-  for n,i,*k in(('가게',0),('가게',0,1),('전기',2),('마트',4),('건강공단',5),('옮김',7)): why(z,n,i,*k)
-  eq('쓴 일로 고르기',[C()[k] for k in '456789'],['buy','buy','cost','priv','ins','skip']);eq('같은 이름은 다음부터',z.evaluate("Object.values(S.rules).sort()"),sorted(['buy','cost','priv','ins']))
-  only(z,'all');why(z,'전기',3);eq('다시 골라 쓴 일로',C()['6'],'cost')
-  z.click('nav [data-v=tx]');foot=lambda v:(only(z,v),w(),z.evaluate("['in','out'].map(k=>sum(txRows(),t=>t[k]).toLocaleString())"))[2];eq('나눠 보기 합계',[foot('sale'),foot('co'),foot('priv')],[['2,800,000','0'],['0','110,000'],['79,000','40,000']]);eq('매입·경비 합계 = 정산',z.evaluate("(a=>a.buy+a.exp)(month('2026-12'))"),110000)
+  for n,i,*k in(('가게','pur'),('가게','pur'),('전기','pur'),('마트','priv'),('건강공단','pur'),('옮김','skip')): put(z,n,i,*k)
+  eq('쓴 일로 고르기',[C()[k] for k in '456789'],['pur','pur','pur','priv','pur','skip']);eq('같은 이름은 다음부터',z.evaluate("Object.values(S.rules).sort()"),sorted(['pur','pur','priv','pur']))
+  eq('사업 지출 합계 = 정산',z.evaluate("month('2026-12').out"),110000)
   # 13. 대출·할부 갚는 표: 앱 계산과 따로 만든 계산(정확한 소수)을 맞춘다
   from decimal import Decimal as Q,ROUND_HALF_UP,getcontext
   getcontext().prec=50
@@ -227,10 +226,10 @@ with sync_playwright() as p:
       if i<25 and k=='loan': eq(f'올해 이자 {i}',z.evaluate("loanY(S.mine[0],2026).int"),sum(q[4] for q in pd if q[1][:4]=='2026'))
   # 은행 금액으로 맞춘 뒤에는 그날부터 다시 계산. 조금 많게 맞춘 것은 새로 빌린 돈이 아니다
   x=dict(id='q',k='loan',name='집',memo='',amt=0,day=20,per=1,mon=1,g='save',pr=36000000,st='2024-06-15',n=60,rate=4.2,way='eq',gr=0,log=[dict(d='2024-06-15',v=36000000)],**{'from':'2024-07'});w=tbl(x,'2024-06-15',36000000);bv=[q for q in w if q[1]<'2026-12-22'][-1][5];j=[q for q in w if q[1]<'2026-01-01'][-1][5]
-  load(z,dict(v=1,jobs=[],accs=[],txs=[],rules={},fmts={},mine=[x],set={}));eq('대출 한 건',hero(z),[j-bv,bv,w[30][2]]);z.click('.mr [data-a=mB]');z.fill('[name=b0]',str(bv+5000));z.click('dialog button.p');z.wait_for_timeout(120);eq('5천원 많게 맞추기',[z.locator('dialog').count(),hero(z)[:2],'새로 빌린' in z.inner_text('.my3')],[0,[j-bv-5000,bv+5000],False])
+  load(z,dict(v=1,jobs=[],accs=[],txs=[],rules={},fmts={},mine=[x],set={}));eq('대출 한 건',hero(z),[j-bv,bv,w[30][2]]);z.locator('.rows td [data-a=mB]').first.click();z.fill('[name=b0]',str(bv+5000));z.click('dialog button.p');z.wait_for_timeout(120);eq('5천원 많게 맞추기',[z.locator('dialog').count(),hero(z)[:2],'새로 빌린' in z.inner_text('.my3')],[0,[j-bv-5000,bv+5000],False])
   eq('맞춘 날부터 다시',[q[2:] for q in z.evaluate(PL,S(z)['mine'][0])[30:]],[q[2:] for q in tbl(x,'2026-12-22',bv+5000)])
   # 이율이 바뀜: 갚은 기록은 그대로 / 잘못 적음: 빌린 날부터 다시
-  def rate(btn): z.click('.mr .who');z.fill('[name=rate]','6');z.click('dialog button.p');z.wait_for_timeout(80);z.locator(f'dialog button:text-is("{btn}")').click();z.wait_for_timeout(150)
+  def rate(btn): z.locator('.rows td .who').first.click();z.fill('[name=rate]','6');z.click('dialog button.p');z.wait_for_timeout(80);z.locator(f'dialog button:text-is("{btn}")').click();z.wait_for_timeout(150)
   h0=hero(z);rate('오늘부터 바뀜');eq('이율 바뀜',[hero(z)[:2],S(z)['mine'][0]['rate']],[h0[:2],6]);eq('바뀐 이율로 다음 달',hero(z)[2],tbl({**x,'rate':6},'2026-12-22',bv+5000)[0][2]);z.click('main [data-a=undo]');z.wait_for_timeout(80)
   load(z,dict(v=1,jobs=[],accs=[],txs=[],rules={},fmts={},mine=[x],set={}));rate('잘못 적어서 고침');w6=tbl({**x,'rate':6},'2024-06-15',36000000);eq('잘못 적은 이율',hero(z)[1],[q for q in w6 if q[1]<'2026-12-22'][-1][5])
   # 코덱스 검토에서 나온 경우(손계산)
@@ -240,22 +239,22 @@ with sync_playwright() as p:
   load(z,mk('pr',12000000,'2025-12-01',12,0,1));eq('1월 1일에 낸 것도 올해',Y(),[12000000,0,0])
   load(z,mk('pr',12000000,'2026-10-10',12,12,10,[('2026-11-10',11000000)]));eq('내는 날에 맞춘 금액, 낸 뒤',[Y()[:2],cnt()],[[2000000,230000],2])
   load(z,mk('pr',12000000,'2026-10-10',12,12,10,[('2026-11-10',12000000)]));eq('내는 날에 맞춘 금액, 내기 전',[Y()[:2],cnt()],[[2000000,230000],2])
-  load(z,mk('pr',12000000,'2026-10-22',12,12,22));z.click('.mr [data-a=mB]');z.fill('[name=b0]','10000000');z.click('dialog button.p');z.wait_for_timeout(120);eq('오늘 내고 오늘 맞춤',[cnt(),z.evaluate("nextP(S.mine[0]).d"),Y()[:2]],[2,'2027-01-22',[2000000,230000]])
-  load(z,mk('pr',12000000,'2026-01-10',24,0,10,[('2026-03-10',9500000)]));z.click('.mr .who');z.fill('[name=st]','2026-03-10');z.click('dialog button.p');z.wait_for_timeout(100);eq('기록이 지워지면 먼저 물음','지워집니다' in z.locator('dialog').last.inner_text(),True);z.locator('dialog').last.locator('[data-x]').click();eq('취소하면 기록 그대로',len(S(z)['mine'][0]['log']),2)
-  load(z,dict(v=1,jobs=[],accs=[],txs=[],rules={},fmts={},set={},mine=[dict(id='q',k='inst',name='옛 할부',memo='',amt=100000,day=25,per=1,mon=1,g='save',log=[],**{'from':'2026-11','to':'2027-01'})]));z.click('.mr .who');z.fill('[name=name]','새 이름');z.click('dialog button.p');z.wait_for_timeout(120);q=S(z)['mine'][0];eq('옛 할부는 이름만 바뀜',[q['name'],q['amt'],q['from'],q['to'],'pr' in q],['새 이름',100000,'2026-11','2027-01',False])
+  load(z,mk('pr',12000000,'2026-10-22',12,12,22));z.locator('.rows td [data-a=mB]').first.click();z.fill('[name=b0]','10000000');z.click('dialog button.p');z.wait_for_timeout(120);eq('오늘 내고 오늘 맞춤',[cnt(),z.evaluate("nextP(S.mine[0]).d"),Y()[:2]],[2,'2027-01-22',[2000000,230000]])
+  load(z,mk('pr',12000000,'2026-01-10',24,0,10,[('2026-03-10',9500000)]));z.locator('.rows td .who').first.click();z.fill('[name=st]','2026-03-10');z.click('dialog button.p');z.wait_for_timeout(100);eq('기록이 지워지면 먼저 물음','지워집니다' in z.locator('dialog').last.inner_text(),True);z.locator('dialog').last.locator('[data-x]').click();eq('취소하면 기록 그대로',len(S(z)['mine'][0]['log']),2)
+  load(z,dict(v=1,jobs=[],accs=[],txs=[],rules={},fmts={},set={},mine=[dict(id='q',k='inst',name='옛 할부',memo='',amt=100000,day=25,per=1,mon=1,g='save',log=[],**{'from':'2026-11','to':'2027-01'})]));z.locator('.rows td .who').first.click();z.fill('[name=name]','새 이름');z.click('dialog button.p');z.wait_for_timeout(120);q=S(z)['mine'][0];eq('옛 할부는 이름만 바뀜',[q['name'],q['amt'],q['from'],q['to'],'pr' in q],['새 이름',100000,'2026-11','2027-01',False])
   # 화면으로 적기
   z=tmp();go(z);z.click('.drop [data-v=loan]');z.fill('[name=name]','차 대출');z.click('dialog button.p');eq('빌린 금액부터','빌린 금액' in z.inner_text('.er'),True)
-  for q,v,e in(('pr','3000000','시작일'),('st','2026-01-10','기간'),('n','17','이율'),('rate','오','4.5처럼'),('rate','5.5','나가는 날')): z.fill(f'[name={q}]',v);z.click('dialog button.p');eq('안내 '+e,e in z.inner_text('.er'),True)
-  z.select_option('[name=un]','1');z.fill('[name=day]','10');eq('적는 동안 계산','183,839원' in z.inner_text('#lp'),True);z.click('dialog button.p');z.wait_for_timeout(150);txt=z.inner_text('.mr');eq('구체적으로 보임',[q for q in('3,000,000','2026년 1월 10일','1년 5개월','연 5.5%','원리금균등','매달 10일','183,839','이자') if q not in txt],[])
+  for q,v,e in(('pr','3000000','시작일'),('st','2026-01-10','기간'),('n','17','이율'),('rate','오','4.5처럼'),('rate','5.5','내는 날')): z.fill(f'[name={q}]',v);z.click('dialog button.p');eq('안내 '+e,e in z.inner_text('.er'),True)
+  z.select_option('[name=un]','1');z.fill('[name=day]','10');eq('적는 동안 계산','183,839원' in z.inner_text('#lp'),True);z.click('dialog button.p');z.wait_for_timeout(150);z.click('[data-a=mP]');txt=z.inner_text('dialog')+z.inner_text('main');z.click('dialog [data-x]');eq('구체적으로 보임',[q for q in('3,000,000','2026년 1월 10일','1년 5개월','연 5.5%','원리금균등','매달 10일','183,839','이자') if q not in txt],[])
   z.click('[data-a=mP]');eq('갚는 표 줄 수',z.locator('.ptb tbody tr').count(),17);z.click('dialog [data-x]');s0=S(z)['mine'];z.reload();go(z);eq('다시 열어도 같음',[S(z)['mine']==s0,z.evaluate('JSON.stringify(clean(S))===JSON.stringify(S)')],[True,True])
-  z.click('.mr .who');z.click('[data-w=""]');eq('모름으로 바꾸면 남은 금액을 물음',z.locator('[name=jan]').count(),1);z.click('dialog [data-x]')
+  z.locator('.rows td .who').first.click();z.click('[data-w=""]');eq('모름으로 바꾸면 남은 금액을 물음',z.locator('[name=jan]').count(),1);z.click('dialog [data-x]')
   with z.expect_download() as f: z.click('[data-a=xview]')
   f.value.save_as(TMP/'ln.xlsx');w=openpyxl.load_workbook(TMP/'ln.xlsx');eq('엑셀 갚는 표',[len(w.sheetnames),w.worksheets[1].max_row,w.worksheets[1]['C3'].value],[2,19,183839])
   z.click('[data-a=mNew]');z.click('[data-k=inst]');z.fill('[name=name]','에어컨');z.fill('[name=pr]','1000000');z.fill('[name=st]','2026-10-03');eq('처음 내는 달 저절로',z.input_value('[name=from]'),'2026-11');z.fill('[name=n]','3');z.fill('[name=day]','5');z.fill('[name=rate]','12');z.click('dialog button.p');z.wait_for_timeout(150);eq('할부 100만 3달 12%',z.evaluate("planAll(S.mine.find(x=>x.k==='inst')).map(r=>r.pay)"),[343334,339999,336666])
   x=xp
   # 4. 큰 글씨·폰·연습
   x.evaluate('pracOn()')
-  for w,h in((1920,950),(1440,850),(1100,800),(390,780),(360,780)):
+  for w,h in((1920,950),(1440,850),(1100,800)):
     x.set_viewport_size(dict(width=w,height=h))
     for k in((1,1.3,1.6) if w<700 else (1,1.3)):
       for t in('debt','use','goal'):

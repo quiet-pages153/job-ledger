@@ -31,7 +31,7 @@ with sync_playwright() as p:
     x=page(D(X));g=x.evaluate("dups().map(g=>[g.k,...g.L.map(t=>t.id)]).sort((a,b)=>a[1]<b[1]?-1:1)")
     eq('묻는 것',g,[['bill','k1'],['bill','k2'],['mv','m1','m2'],['mv','p1','p2'],['bill','r0'],['back','r1'],['back','r2']])
     eq('저절로 안 바뀜',cat(x),{t['id']:t['cat'] for t in X});s0=x.evaluate(SPEND)
-    eq('알림 줄','7건' in x.inner_text('.dpn'),True);x.click('[data-a=dup]')
+    eq('알림 줄','7건' in x.inner_text('.br.w'),True);x.click('[data-a=dup]')
     eq('처음 체크',[x.locator('dialog label input:checked').count(),x.locator('dialog label:has-text("55,000") input').is_checked(),x.locator('dialog label:has-text("70,000") input').last.is_checked()],[6,False,True])
     x.click('dialog [data-x]');eq('취소하면 그대로',cat(x),{t['id']:t['cat'] for t in X})
     x.click('[data-a=dup]');x.locator('dialog label:has-text("KB기업카드") input').click();eq('단추 글',x.inner_text('dialog [data-y]'),'5건 빼기')
@@ -44,12 +44,12 @@ with sync_playwright() as p:
     # 2. 시각과 요일. 2026-12-19 토, 20 일, 21 월
     X=[T('wa','금요일것',18,0,1000,'','a','18:40'),T('wb','토요일것',19,0,2000,'','s'),T('wc','일요일것',20,0,3000,'','a','09:05'),T('wd','월요일것',21,0,4000,'','a','12:00'),T('we','월요일둘',21,0,5000,'','a','08:00')]
     x=page(D(X));x.click('[data-a=ts][data-v=o]')
-    eq('날짜 요일 시각',[[' '.join(r.locator('.dy').inner_text().split()),r.locator('.tm').inner_text()] for r in x.locator('.rows tbody tr').all()],[['21일 월','12:00'],['','08:00'],['20일 일','09:05'],['19일 토',''],['18일 금','18:40']])
-    x.click('.tsr [data-a=wd]');eq('토·일만',[names(x),x.inner_text('.rows tfoot').strip()],[['일요일것','토요일것'],'2건']);x.click('.tsr [data-a=wd]');eq('풀기',len(names(x)),5)
-    x.locator('.rows .wd2:visible',has_text='월').first.click();eq('요일 글자를 누르면 그 요일',names(x),['월요일것','월요일둘']);eq('고른 것은 없음',x.locator('.rows input:checked').count(),0);x.click('nav [data-v=tx]');eq('메뉴를 누르면 풀림',x.evaluate('wk'),'')
+    eq('날짜 요일 시각',[r.locator('td').first.get_attribute('title') if x.evaluate('!pm') else r.locator('td').nth(1).get_attribute('title') for r in x.locator('.rows tbody tr').all()],['12월 18일 18:40','12월 20일 09:05','12월 21일 08:00','12월 21일 12:00']);eq('날짜 칸 글',' '.join(x.locator('.rows tbody td').first.inner_text().split()),'12.18 금')
+    x.select_option('[data-s=wk]','we');eq('토·일만',[names(x),x.inner_text('.rows tfoot').split()],[['일요일것'],['토·일','1건','합계','3,000']]);x.select_option('[data-s=wk]','');eq('풀기',len(names(x)),4)
+    x.locator('.rows .wd2:visible',has_text='월').first.click();eq('요일 글자를 누르면 그 요일',names(x),['월요일둘','월요일것']);eq('고른 것은 없음',x.locator('.rows input:checked').count(),0);x.select_option('[data-s=wk]','');eq('풀림',x.evaluate('wk'),'')
     # 3. 숫자 글쇠
     x.click('[data-a=ts][data-v=o]');x.keyboard.press('1');eq('안 고르면 숫자는 아무 일 없음',set(cat(x).values()),{''})
-    pick(x,'월요일것');x.keyboard.press('2');x.wait_for_timeout(60);eq('2는 개인',cat(x)['wd'],'priv');row(x,'토요일것').locator('.ac').click();row(x,'일요일것').locator('.ac').click();x.keyboard.press('Numpad1');x.wait_for_timeout(60);eq('1은 매입, 두 건',[cat(x)['wb'],cat(x)['wc']],['pur','pur'])
+    pick(x,'월요일것');x.keyboard.press('2');x.wait_for_timeout(60);eq('2는 개인',cat(x)['wd'],'priv');pick(x,'월요일둘');pick(x,'일요일것');x.keyboard.press('Numpad1');x.wait_for_timeout(60);eq('1은 사업 지출, 두 건',[cat(x)['we'],cat(x)['wc']],['pur','pur'])
     pick(x,'금요일것');x.fill('#q','2');x.locator('#q').press('2');eq('찾기 칸에서 치면 안 나눠짐',cat(x)['wa'],'');x.fill('#q','');x.keyboard.press('Control+z')
     # 4. 쓰임: 회사용 카드 평일은 매입, 토·일은 물어봄. 집용은 개인
     import openpyxl
@@ -67,19 +67,19 @@ with sync_playwright() as p:
     x=page(D([T('q','가게',4,0,1000,'','s'),T('q2','가게',5,0,1000,'','s')]));x.evaluate("accDlg('s')");x.select_option('#us','biz');x.click('dialog [data-y]');x.wait_for_timeout(80);eq('고치기에서 정함',[x.evaluate("S.accs.find(a=>a.id==='s').use"),cat(x)['q'],cat(x)['q2']],['biz','pur','']);x.reload();eq('다시 열어도',x.evaluate("S.accs.find(a=>a.id==='s').use"),'biz')
     # 5. 네이버페이: 카드는 그 카드만 기억, 통장은 기억 안 함
     x=page(D([T('1','네이버페이',3,0,1000,'','s'),T('2','네이버페이',4,0,1000,'','n'),T('3','네이버페이',5,0,1000,'','a'),T('4','대성자재',6,0,1000,'','a')]));x.click('[data-a=ts][data-v=o]')
-    for i in('1','3','4'): x.locator(f'.rows .pk input[data-v="{i}"]').click();bar(x,'pur')
+    for i in('1','3','4'): x.evaluate("i=>{pm=true;pk.clear();ta=txo(i).acc;TS='o';render();pk.add(i);render()}",i);bar(x,'pur')
     rl=x.evaluate('S.rules');eq('카드별로만 기억',[len(rl),any('대성자재' in k for k in rl),sum('네이버페이' in k for k in rl)],[2,True,1])
     eq('다음에 쓰는 규칙',x.evaluate("['s','n','a'].map(a=>ruleOf({acc:a,desc:'네이버페이',in:0,out:1,date:'2026-12-22'})||'')"),['pur','',''])
     # 6. 규칙은 새 구분이 더 많아졌을 때만 바뀜
-    x=page(D([T(str(i),'주유소',i+1,0,1000,'pur') for i in range(3)]+[T('9','주유소',9,0,1000)],rules={'out|주유소':'pur'}));x.click('[data-a=ts][data-v=o]');x.locator('.rows .pk input[data-v="9"]').click();bar(x,'priv');eq('한 건으로는 규칙이 안 바뀜',[cat(x)['9'],x.evaluate('S.rules')],['priv',{'out|주유소':'pur'}])
+    x=page(D([T(str(i),'주유소',i+1,0,1000,'pur') for i in range(3)]+[T('9','주유소',9,0,1000)],rules={'out|주유소':'pur'}));x.click('[data-a=ts][data-v=o]');x.click('[data-a=pm]');x.locator('.rows .pk input[data-v="9"]').click();bar(x,'priv');eq('한 건으로는 규칙이 안 바뀜',[cat(x)['9'],x.evaluate('S.rules')],['priv',{'out|주유소':'pur'}])
     # 7. 통장별로 보면 들어온 돈과 나간 돈 (계산 안 함까지)
-    x=page(D([T('1','가',1,70000),T('2','나',2,0,20000,'skip'),T('3','다',3,0,5000,'pur'),T('4','라',3,0,9000,'pur','b')]));x.select_option('th [data-s=acc]','a');x.wait_for_timeout(60);t=x.inner_text('.acs');eq('통장 합계',['70,000원' in t,'25,000원' in t],[True,True])
-    x=page(D([T('1','가',1,70000),T('2','나',2,0,20000,'','s')]));x.select_option('th [data-s=acc]','s');x.wait_for_timeout(60);eq('카드를 고르면 출금부터',[x.evaluate('TS'),names(x)],['o',['나']])
+    x=page(D([T('1','가',1,70000),T('2','나',2,0,20000,'skip'),T('3','다',3,0,5000,'pur'),T('4','라',3,0,9000,'pur','b')]));acc(x,'a');v=lambda:x.locator('.sum td.r').inner_text();x.click('[data-a=ts][data-v=i]');t=v();x.click('[data-a=ts][data-v=o]');eq('통장 합계',[t,v()],['70,000','25,000'])
+    x=page(D([T('1','가',1,70000),T('2','나',2,0,20000,'','s')]));acc(x,'s');x.wait_for_timeout(60);eq('카드를 고르면 출금부터',[x.evaluate('TS'),names(x)],['o',['나']])
     # 8. 통장·카드 이름이 길거나 큰 금액, 폰과 큰 글씨에서 넘침 없음
     L=[T(str(i),'아주긴거래처이름주식회사'+str(i),1+i,0,123456789,'','s','23:59') for i in range(9)]+[T('k','롯데카드',10,0,500000,'priv')]
-    for w in(360,390,768,1024,1366,1920):
+    for w in(768,1024,1366,1920):
         for z in(1,1.5):
-            x=page(D(L,set=dict(size=z)),w,800,**(dict(has_touch=True,is_mobile=True) if w<500 else {}));x.click('[data-a=ts][data-v=o]');x.locator('.rows tbody .pk input').first.click();eq(f'넘침 {w} {z}',x.evaluate("document.documentElement.scrollWidth<=innerWidth"),True)
+            x=page(D(L,set=dict(size=z)),w,800,**(dict(has_touch=True,is_mobile=True) if w<500 else {}));x.evaluate("i=>goAcc(i)",'s');x.click('[data-a=pm]');x.locator('.rows tbody .pk input').first.click();eq(f'넘침 {w} {z}',x.evaluate("document.documentElement.scrollWidth<=innerWidth"),True)
             x.click('[data-a=dup]');eq(f'묻는 창 {w} {z}',x.evaluate("(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth)(document.querySelector('dialog'))"),True);x.click('dialog [data-x]')
     # 9. 손자료가 이상해도 멈추지 않음
     x=page(D([T('1','롯데카드',1,0,1000,'priv','없는통장'),T('2','',2,0,500,'','a','9:5'),T('3','현대카드',2,500,0,'','b','25:99')]));eq('이상한 자료',len(x.evaluate('dups()')),1)

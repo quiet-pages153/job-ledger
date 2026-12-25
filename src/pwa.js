@@ -16,7 +16,7 @@ function appBar(){if(!WEB)return'';if(newV)return`<div class="ibd upd" role="sta
 let bandX=false;try{bandX=localStorage.getItem(APP+'-noband')==='1'}catch(e){}
 const noBand=()=>bandX;
 const insX=()=>{bandX=true;try{localStorage.setItem(APP+'-noband','1')}catch(e){}render();toast('설치 안내를 닫았습니다. 설정에서 언제든 설치할 수 있습니다')};
-const insSet=()=>WEB&&CHROME&&!prac&&!isApp()&&!insDone&&noBand()?'<h3>앱으로 설치</h3><div class="pn pad">아이콘으로 바로 열고, 인터넷이 없어도 쓸 수 있습니다. <button data-a="install" style="margin-left:.5rem">설치하기</button></div>':'';
+const insSet=()=>WEB&&CHROME&&!prac&&!isApp()&&!insDone&&noBand()?'<div class="ln"><b>앱으로 설치</b><span>아이콘으로 바로 열고, 인터넷이 없어도 쓸 수 있습니다</span><button data-a="install">설치하기</button></div>':'';
 const okIndex=t=>t.slice(0,600).includes(`<meta name="app-id" content="${APP}">`);
 const mine=async()=>(await navigator.serviceWorker?.getRegistrations?.()||[]).filter(r=>r.scope===new URL('./',location.href).href);
 async function checkNew(){if(!WEB||!navigator.onLine)return;try{const v=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();if(v.app===APP&&+v.version>+APP_V&&newV!==v.version){newV=v.version;render()}}catch(e){}}

@@ -69,20 +69,20 @@ with sync_playwright() as p:
         return k
     x.click('nav [data-v=tx]');k=imp(files());ok('엑셀 3개 넣는 동안 묻는 창이 3개 이하',k<=3,f'{k}개');ok('세 파일이 다 들어감',x.evaluate('S.accs.length')==3,x.evaluate('S.accs.length'))
     BASE=store(x)
-    ok('넣고 나면 나눌 거래가 바로 보임',x.locator('#main .rows tbody tr[data-a=pkR]').count()>0)
+    ok('넣고 나면 나눌 거래가 바로 보임',x.locator('#main .rows tbody tr[data-v]').count()>0)
     # 단추만으로 끝까지 나눈다
     names={'행복치킨':'sale','새봄약국':'sale','김아무개':'priv','가나자재':'pur','한빛상가':'pur','OO마트':'priv','OO주유소':'pur','OO문구':'pur','네이버페이':'pur'}
-    x.evaluate("A.mon&&0");left=lambda:x.evaluate("S.txs.filter(t=>!t.cat).map(t=>[t.id,t.desc,t.in>0?'i':'o',t.date.slice(0,7)])")
+    x.evaluate("A.mon&&0");left=lambda:x.evaluate("S.txs.filter(t=>!t.cat||t.g).map(t=>[t.id,t.desc,t.in>0?'i':'o',t.date.slice(0,7)])")
     k=0
     while k<30:
         L=[t for t in left() if any(t[1].startswith(m) for m in names)]
         if not L: break
-        t=L[0];x.evaluate("([m,s])=>{mon=m;TS=s;tf='todo';render()}",[t[3],t[2]]);q=x.locator('#main .rows tbody tr[data-a=pkR]',has=x.locator(f'.who:text-is("{t[1]}")')).first
+        t=L[0];x.evaluate("([m,s,i])=>{mon=m;TS=s;ta=S.txs.find(t=>t.id===i).acc;render()}",[t[3],t[2],t[0]]);q=x.locator(f'#main .rows tbody tr[data-v="{t[0]}"]')
         if not q.count(): ok('안 나눈 거래가 목록에 나옴',False,t[1]);break
-        q.locator('.pk input').click();x.wait_for_timeout(40);c=next(v for m,v in names.items() if t[1].startswith(m));u=x.locator(f'.pkm [data-c={c}]')
-        if not u.count() or not u.is_visible(): ok('고른 뒤 나눌 단추가 보임',False,t[1]);break
-        u.click();x.wait_for_timeout(80);k+=1
-    ok('단추만으로 거래를 다 나눔',not [t for t in left() if any(t[1].startswith(m) for m in names)],[t[1] for t in left()])
+        c=next(v for m,v in names.items() if t[1].startswith(m));u=q.locator('[data-s=rc]')
+        if not u.count() or not u.is_visible(): ok('줄에 구분 고르는 칸이 보임',False,t[1]);break
+        u.select_option(c);x.wait_for_timeout(80);k+=1
+    ok('줄에서 바로 거래를 다 나눔',not [t for t in left() if any(t[1].startswith(m) for m in names)],[t[1] for t in left()])
     a0=x.evaluate("JSON.stringify(month('2026-12'))");x.evaluate("mon='2026-12';render()")
     x.click('nav [data-v=home]');x.wait_for_timeout(80);ok('이번 달 화면에 12월 순수익이 나옴',x.evaluate("month('2026-12').net.toLocaleString()") in x.inner_text('main'))
     FULL=store(x)
@@ -91,14 +91,14 @@ with sync_playwright() as p:
     # 새로고침해도 그대로
     x.reload();ok('껐다 켜도 그대로',x.evaluate("JSON.stringify(month('2026-12'))")==a0)
     # ---------- 2 눌러 보기
-    SCR=[('home',''),('biz',''),('prv',''),('crd',''),('tx',"tf='todo';TS='i'"),('tx',"tf='all';TS='o'"),('my',''),('set','')];tot=0
-    KEY="()=>[...document.querySelectorAll('nav button,main button,#rt button,main tr[data-a],main summary')].map((e,i)=>{const r=e.getBoundingClientRect();return{i,a:e.dataset.a||'',v:e.dataset.v||e.dataset.c||'',t:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,24),d:!!e.disabled,s:r.width>0&&r.height>0&&(e.checkVisibility()||!!e.closest('details')),cur:e.getAttribute('aria-current')==='page'||e.getAttribute('aria-pressed')==='true'}})"
+    SCR=[('home',''),('biz',''),('prv',''),('crd',''),('tx',"TS='i'"),('tx',"ta=S.accs.at(-1)?.id||'';TS='o'"),('tx',"TS='o';pm=true;for(const t of S.txs.filter(t=>t.out>0&&t.acc===ta))pk.add(t.id)"),('an',''),('ti','S.set.tithe=1'),('set',"st='dsp'"),('set',"st='save'"),('my',"mt='use'"),('my',"mt='goal'"),('my',''),('set','')];tot=0
+    KEY="()=>[...document.querySelectorAll('nav button,main button,#rt button,main tr[data-a],main summary')].map((e,i)=>{const r=e.getBoundingClientRect();return{i,a:e.dataset.a||'',v:e.dataset.v||e.dataset.c||'',t:(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,24),d:!!e.disabled,s:r.width>0&&r.height>0&&(e.checkVisibility()||!!e.closest('details')),cur:e.getAttribute('aria-current')==='page'||e.getAttribute('aria-pressed')==='true'||e.matches('tr.on')||!!e.closest('tr.on')&&e.dataset.a==='selM'}})"
     SNAP="()=>{const f=[...document.querySelectorAll('input,select,textarea,details')].map(e=>e.checked+'|'+e.value+'|'+e.open).join();return document.body.innerHTML+f+scrollY+(window.__p||'')+document.documentElement.outerHTML.length+document.documentElement.getAttribute('style')}"
     for st in([FULL] if 'a' in PART else [])+([BASE] if 'b' in PART else []):
         x=page(st)
         def go(k,js): put_(x,st);x.evaluate("([k,js])=>{tab=k;mon='2026-12';if(js)eval(js);render()}",[k,js]) if not js else x.evaluate("()=>{tab='"+k+"';mon='2026-12';"+js+";render()}")
         for k,js in SCR:
-            go(k,js);B=x.evaluate(KEY);done=set()
+            x=page(st);go(k,js);B=x.evaluate(KEY);done=set()
             for q in B:
                 g=(q['a'],q['v'] if len(q['v'])<9 else '',q['t'] if not q['a'] else '')
                 if q['d'] or not q['s'] or q['cur'] or g in done or q['t']=='100%': continue # 100%일 때 [100%]는 바뀔 것이 없다

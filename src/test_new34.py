@@ -59,15 +59,15 @@ with sync_playwright() as p:
     # 5 화면: 앱 글이 있어도 메모가 먼저 보임. 세 내역과 엑셀에도
     T=lambda i,n,m,c='',o=1000,**k:dict({'id':i,'acc':'a','date':'2026-12-05','time':'','desc':n,'memo':m,'in':0,'out':o,'key':'','apv':'','cat':c,'job':'','nox':0},**k)
     x=page(dict(v=1,jobs=[],accs=[dict(id='a',name='사업자',bank='국민은행',last4='1',type='bank'),dict(id='b',name='생활비',bank='우리은행',last4='2',type='bank')],rules={},fmts={},mine=[],set={},txs=[T('1','롯데카드','메모C'),T('2','OO마트','메모D','priv'),T('3','가나자재','<b>메모G</b>','pur'),T('5','홍길동','메모E','skip',5000,mv='6',mc=''),dict(T('6','홍길동','메모F','skip',0,mv='5',mc='',acc='b'),**{'in':5000})]))
-    x.click('nav [data-v=tx]');sm=lambda n:x.locator(f'.rows tbody tr:has(.who:text-is("{n}")) small').first.inner_text()
-    x.click('[data-a=ts][data-v=o]');eq('출금',[flat(sm('롯데카드'))[:14],flat(sm('홍길동')),sm('OO마트'),sm('가나자재')],['메모C 카드 대금으로 보입','메모E 생활비로 옮김','메모D','<b>메모G</b>']);x.click('[data-a=ts][data-v=i]');eq('입금',flat(sm('홍길동')),'메모F 사업자에서 옮겨 옴')
+    x.click('nav [data-v=tx]');sm=lambda n:row(x,n).locator('td').nth(2).inner_text();x.evaluate("goAcc('a')")
+    x.click('[data-a=ts][data-v=o]');eq('출금',[sm('롯데카드'),sm('홍길동'),sm('OO마트'),sm('가나자재')],['메모C','메모E, 생활비로 옮김','메모D','<b>메모G</b>']);x.evaluate("goAcc('b')");x.click('[data-a=ts][data-v=i]');eq('입금',sm('홍길동'),'메모F, 사업자에서 옮겨 옴')
     x.fill('#q','메모F');x.wait_for_timeout(80);eq('메모로 찾기',x.locator('.rows tbody tr').count(),1);x.fill('#q','')
-    x.click('nav [data-v=biz]');eq('사업내역','<b>메모G</b>' in x.inner_text('.rr'),True);x.click('nav [data-v=prv]');eq('개인내역','메모D' in x.inner_text('.rr'),True)
+    x.click('nav [data-v=biz]');eq('사업내역','<b>메모G</b>' in x.inner_text('.q6l .rows'),True);x.click('nav [data-v=prv]');eq('개인내역','메모D' in x.inner_text('.q6l .rows'),True)
     for w in(1024,1366,1920): x.set_viewport_size(dict(width=w,height=768));eq(f'넘침 {w}',x.evaluate("()=>{S.txs.forEach(t=>t.memo='긴메모'.repeat(26));return['tx','biz','prv'].map(k=>{tab=k;TS='';tf='all';render();return document.documentElement.scrollWidth>innerWidth})}"),[False]*3)
     # 카드값만 물을 때의 말. 일부만 체크를 빼면 그것은 다시 안 묻고 안 나눔으로 남음
     AK=[dict(id='a',name='사업자',bank='국민은행',last4='1',type='bank'),dict(id='c',name='롯데카드',bank='롯데카드',last4='4',type='card')]
     x=page(dict(v=1,jobs=[],accs=AK,rules={},fmts={},mine=[],set={},txs=[T('1','롯데카드','',o=70000),T('2','롯데카드값','',o=30000),T('3','가나자재','','pur',100000,acc='c',date='2026-12-01'),T('4','가나자재','','pur',100000,acc='c',date='2026-11-20')]))
-    x.click('nav [data-v=tx]');n0=M(x,'2026-12')[2];eq('알림 줄','카드값이 맞는지 볼 것이 2건' in x.inner_text('.dpn'),True);x.click('[data-a=dup]');eq('묻는 말',[x.inner_text('dialog h4'),x.inner_text('dialog [data-y]')],['카드값이 맞나요?','네, 2건은 카드값입니다']);x.screenshot(path=str(SHOTS/'34_카드값.png'))
+    x.click('nav [data-v=tx]');n0=M(x,'2026-12')[2];eq('알림 줄','카드값이 맞는지 볼 것이 2건' in x.inner_text('.br.w'),True);x.click('[data-a=dup]');eq('묻는 말',[x.inner_text('dialog h4'),x.inner_text('dialog [data-y]')],['카드값이 맞나요?','네, 2건은 카드값입니다']);x.screenshot(path=str(SHOTS/'34_카드값.png'))
     x.locator('dialog label input').last.click();eq('하나 빼면',x.inner_text('dialog [data-y]'),'네, 1건은 카드값입니다');x.click('dialog [data-y]');x.wait_for_timeout(60);eq('카드값과 안 나눔',[x.evaluate("S.txs.filter(t=>t.acc==='a').map(t=>t.cat).sort()"),ask(x),M(x,'2026-12')[2]],[['','skip'],[],n0])
     # 6 카드 엑셀의 [매입] 칸은 이름이 아니다 (33판에서 잘못 읽던 것). 카드의 부분취소 표시는 다시 넣어도 새로 붙지 않음
     w=openpyxl.Workbook();v=w.active;v.append(['이용일','승인번호','매입','매장','승인금액'])

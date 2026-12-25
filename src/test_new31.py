@@ -37,7 +37,7 @@ with sync_playwright() as p:
     M=lambda x,m:x.evaluate("m=>{const a=month(m);return[a.inn,a.out,a.net,a.un]}",m)
     def home(x,m): x.click('nav [data-v=home]');x.evaluate("m=>{mon=m;render()}",m);x.wait_for_timeout(40)
     flat=lambda s:' '.join(s.split())
-    nts=lambda x:[flat(t) for t in x.locator('main .nt').all_inner_texts()]
+    nts=lambda x:[flat(t) for t in x.locator('main .br.w').all_inner_texts()]
     # 1. 카드값을 계산 안 함으로 정해도 이름으로 기억하지 않는다
     x=page();imp(x,bank('a9.xlsx',A,[('2026-09-05 10:00:00','한빛상가',0,5000000),('2026-09-14 09:00:00','롯데카드',800000,0)]),card('c9.xlsx','1111',[('2026-09-03','11111111','가나자재',800000)]))
     eq('카드값은 물음',ask(x),['bill']);x.click('[data-a=dup]');eq('넣은 카드 이름',"넣은 엑셀: 롯데카드" in x.inner_text('dialog') and '1111' in x.inner_text('dialog label'),True);x.click('dialog [data-y]');x.wait_for_timeout(60)
@@ -52,16 +52,16 @@ with sync_playwright() as p:
     eq('옛 기억',[r[3] for r in see(x)],['','','pur'])
     # 3. 빌린 돈: 사람 이름을 기억하지 않는다. 회사 카드에서 개인으로 기억한 곳은 묻는다
     x=page();imp(x,bank('a9b.xlsx',A,[('2026-09-05 10:00:00','박가상',3000000,0)]));cat(x,'2026-09','박가상','debt');imp(x,bank('a10b.xlsx',A,[('2026-10-05 10:00:00','박가상',500000,0)],6000000));eq('빌린 돈',[r[3] for r in see(x)],['debt','']);eq('매입 아님',M(x,'2026-09'),[0,0,0,0])
-    x=page();imp(x,card('d9.xlsx','1111',[('2026-09-03','21111111','중앙마트',50000)]));cat(x,'2026-09','중앙마트','priv');x.evaluate("S.accs[0].use='biz'");imp(x,card('d10.xlsx','1111',[('2026-10-05','31111111','중앙마트',400000)]));eq('회사 카드의 개인 기억',see(x,'2026-10')[0][3],'')
-    x=page();imp(x,card('e9.xlsx','1111',[('2026-09-03','21111112','중앙철물',50000)]));cat(x,'2026-09','중앙철물','pur');x.evaluate("S.accs[0].use='home'");imp(x,card('e10.xlsx','1111',[('2026-10-05','31111112','중앙철물',400000)]));eq('집 카드의 매입 기억',see(x,'2026-10')[0][3],'')
+    x=page();imp(x,card('d9.xlsx','1111',[('2026-09-03','21111111','중앙마트',50000)]));cat(x,'2026-09','중앙마트','priv');x.evaluate("S.accs[0].use='biz'");imp(x,card('d10.xlsx','1111',[('2026-10-05','31111111','중앙마트',400000)]));eq('회사 카드의 개인 기억',see(x,'2026-10')[0][3]+str(x.evaluate("S.txs.at(-1).g||0")),'priv1')
+    x=page();imp(x,card('e9.xlsx','1111',[('2026-09-03','21111112','중앙철물',50000)]));cat(x,'2026-09','중앙철물','pur');x.evaluate("S.accs[0].use='home'");imp(x,card('e10.xlsx','1111',[('2026-10-05','31111112','중앙철물',400000)]));eq('집 카드의 매입 기억',see(x,'2026-10')[0][3]+str(x.evaluate("S.txs.at(-1).g||0")),'pur1')
     # 4. 같은 분, 같은 금액이어도 이름이 다르면 묻는다. 한 번 확인한 이름 짝은 다음부터 저절로
-    x=page();imp(x,bank('a4.xlsx',A,[('2026-10-05 10:15:10','가나자재',300000,0)]),bank('b4.xlsx',B,[('2026-10-05 10:15:40','한빛상가',0,300000)]));eq('이름이 다름',[[r[3] for r in see(x)],ask(x)],[['',''],['mv']])
+    x=page();imp(x,bank('a4.xlsx',A,[('2026-10-05 10:15:10','가나자재',300000,0)]),bank('b4.xlsx',B,[('2026-10-05 10:15:40','한빛상가',0,300000)]));eq('이름이 다르면 저절로 빼지 않고 물음',[['skip' in r for r in see(x)],ask(x)],[[False,False],['mv']])
     x=page();imp(x,bank('a4b.xlsx',A,[('2026-10-05 10:15:10','홍길동국민',300000,0)]),bank('b4b.xlsx',B,[('2026-10-05 10:15:40','길동홍',0,300000)]));eq('처음엔 물음',ask(x),['mv']);x.click('[data-a=dup]');x.click('dialog [data-y]');x.wait_for_timeout(60)
     imp(x,bank('a4c.xlsx',A,[('2026-11-05 10:15:10','홍길동국민',200000,0)],8700000),bank('b4c.xlsx',B,[('2026-11-05 10:15:40','길동홍',0,200000)],9300000));eq('아는 짝은 저절로',[r[3] for r in see(x,'2026-11')],['skip','skip'])
     x=page();imp(x,bank('a4d.xlsx',A,[('2026-10-05 10:15:10','이체',300000,0)]),bank('b4d.xlsx',B,[('2026-10-05 10:15:40','이체',0,300000)]));eq('이체라는 말은 이름이 아님',ask(x),['mv'])
     # 9. 자정을 넘긴 이체(달도 바뀜)
     x=page();imp(x,bank('a5.xlsx',A,[('2026-10-31 23:59:50','홍길동',300000,0)]),bank('b5.xlsx',B,[('2026-11-01 00:00:10','홍길동',0,300000)]));eq('자정',[ask(x),[r[3] for r in see(x)]],[['mv'],['','']])
-    x.click('[data-a=dup]');x.click('dialog [data-y]');x.wait_for_timeout(60);eq('자정 뺌',[r[3] for r in see(x)],['skip','skip']);home(x,'2026-10');eq('달이 갈린 옮긴 돈도 통장과 맞음',flat(x.inner_text('.fe')),'줄어든 돈 300,000')
+    x.click('[data-a=dup]');x.click('dialog [data-y]');x.wait_for_timeout(60);eq('자정 뺌',[r[3] for r in see(x)],['skip','skip']);home(x,'2026-10');eq('달이 갈린 옮긴 돈도 통장과 맞음',flat(x.inner_text('.fe')),'통장에서 줄어든 돈 300,000')
     x=page();imp(x,bank('a5b.xlsx',A,[('2026-10-05 23:40:00','홍길동',300000,0)]),bank('b5b.xlsx',B,[('2026-10-06 00:10:00','홍길동',0,300000)]));eq('30분 차이는 짝이 아님',ask(x),[])
     # 5. 손으로 적은 작업 입금과 겹치는 매출
     T=lambda i,n,v:dict(id=i,acc='ba',date='2026-10-05',time='10:00',desc=n,memo='',out=0,key='',apv='',cat='',job='',nox=0,**{'in':v})
@@ -92,12 +92,12 @@ with sync_playwright() as p:
        t('m1','홍길동',0,250000,'skip',mv='m2',mc=''),t('m2','홍길동',250000,0,'skip',acc='bb',mv='m1',mc=''),t('k1','나라철물',0,750000,'pur',acc='ca'),t('k2','나라철물',50000,0,'pur',acc='ca'),t('k3','중앙마트',0,320000,'priv',acc='ca')]
     D=dict(v=1,jobs=[],accs=AC,txs=X,rules={},fmts={},mine=[],set={})
     x=page(D);eq('첫 화면',[x.evaluate('[tab,mon]'),x.locator('nav button').all_inner_texts()],[['home','2026-11'],['이번 달','거래내역','사업내역','개인내역','카드내역','내 돈','설정']]);eq('미수금 없음','미수금' in x.inner_text('body') or '업무일지' in x.inner_text('body') or '새 작업' in x.inner_text('body'),False)
-    eq('순수익 줄',[flat(x.inner_text(f'.net [data-m={k}] b')) for k in('inn','out','net')],['5,000,000','1,600,000','3,400,000원']);eq('비율','수입의 68%' in x.inner_text('.net'),True)
-    eq('흐름',[flat(q) for q in x.locator('.fw').all_inner_texts()],['들어온 돈사업 수입과 그 밖에 받은 돈 5,500,000','사업 지출자재, 외주, 경비 − 900,000','카드값카드로 쓴 돈을 낸 것 − 800,000','개인 지출집과 가족 − 600,000','십일조 − 400,000','빌리고 갚은 돈쓴 돈 아님 − 500,000','늘어난 돈 2,300,000'])
+    eq('순수익 줄',[flat(x.inner_text(f'.net [data-m={k}]')) for k in('inn','out','net')],['5,000,000','1,600,000','3,400,000원']);eq('비율','수입의 68%' in x.inner_text('.net'),True)
+    eq('흐름',[flat(q) for q in x.locator('.fw').all_inner_texts()],['들어온 돈사업 수입과 그 밖에 받은 돈 5,500,000','사업 지출자재, 외주, 경비 − 900,000','카드값카드로 쓴 돈을 낸 것 − 800,000','개인 지출집과 가족 − 600,000','십일조 − 400,000','빌리고 갚은 돈쓴 돈 아님 − 500,000','통장에 늘어난 돈 2,300,000'])
     eq('카드와 개인',[flat(q) for q in x.locator('.h2c>div').all_inner_texts()],['카드로 쓴 돈1,020,000원 사업 지출 700,000 개인 지출 320,000','개인 지출920,000원 통장에서 600,000 카드로 320,000'])
-    eq('옮긴 돈','옮긴 돈 250,000원은' in x.inner_text('.hm'),True);eq('알림 없음',nts(x),[])
+    eq('옮긴 돈','옮긴 돈 250,000원은' in x.inner_text('main'),True);eq('알림 없음',nts(x),[])
     x.click('[data-v=co][data-a=dtl]');eq('어디에 썼나',flat(x.inner_text('dialog')),'사업 지출, 통장에서 2026년 11월, 2건 900,000원 가나자재 2건 900,000 닫기');x.click('dialog [data-x]')
-    x.click('.seg [data-v=an]');eq('한 해',[x.inner_text('main h2'),x.locator('nav [aria-current]').inner_text(),x.locator('h3',has_text='작업내용별').count()],['한 해','이번 달',0]);x.click('.seg [data-v=home]');x.click('.hm [data-v=ti]');eq('십일조',x.evaluate('tab'),'ti');x.click('nav [data-v=home]')
+    x.click('.tl [data-v=an]');eq('한 해',[x.inner_text('main h2'),x.locator('nav [aria-current]').inner_text(),x.locator('h3',has_text='작업내용별').count()],['2026년 한 해','이번 달',0]);x.click('.tl [data-v=home]');x.click('.hm [data-v=ti]');eq('십일조',x.evaluate('tab'),'ti');x.click('nav [data-v=home]')
     # 무작위 자료로 '들어온 돈 − 줄들 = 통장 입금 − 통장 출금'과 '매입 = 통장 회사 + 카드 회사 + 현금 회사'
     eq('언제나 맞음',x.evaluate("""()=>{let s=7,bad=0;const r=n=>(s=s*16807%2147483647)%n,C=Object.keys(CAT).concat('');for(let k=0;k<400;k++){S.accs=[{id:'a',type:'bank',name:'a',bank:'',last4:''},{id:'b',type:'bank',name:'b',bank:'',last4:''},{id:'c',type:'card',name:'c',bank:'롯데카드',last4:''},{id:'h',type:'cash',name:'h',bank:'',last4:''}];S.txs=Array.from({length:25},(_,i)=>{const o=r(2),v=1+r(99999);return{id:'x'+i,acc:'abch'[r(4)],date:'2026-1'+(r(2))+'-0'+(1+r(9)),time:'',desc:['롯데카드','가','나'][r(3)],memo:'',in:o?0:v,out:o?v:0,key:'',apv:'',cat:C[r(C.length)],job:'',nox:0}});
       for(let i=0;i<24;i+=2)if(!r(3)){const a=S.txs[i],b=S.txs[i+1];Object.assign(a,{acc:'a',in:0,out:500,cat:'skip',mv:b.id});Object.assign(b,{acc:'b',in:500,out:0,cat:'skip',mv:a.id})}
@@ -110,11 +110,11 @@ with sync_playwright() as p:
     x=page();eq('빈 앱',[x.evaluate('tab'),x.locator('nav button').count(),x.locator('main .drop').count()],['home',7,1])
     x=page(dict(D,jobs=J));eq('작업이 있으면 그대로 보임',[x.evaluate('tab'),x.locator('nav button').all_inner_texts()[:3],x.locator('#total').count()],['tab',['이번 달','업무일지','달력보기'],1])
     # 폭과 큰 글씨: 넘치거나 잘리는 곳
-    for w,h,z in((1920,950,1),(1366,700,1),(1024,768,1),(768,900,1),(390,800,1),(360,740,1),(360,740,1.3),(360,740,1.5)):
+    for w,h,z in((1920,950,1),(1366,700,1),(1366,700,1.3),(1024,768,1),(768,900,1)):
         x=page(dict(D,set=dict(size=z)),w,h);x.wait_for_timeout(80);eq(f'넘침 {w} {z}',x.evaluate("[document.documentElement.scrollWidth-innerWidth>1,[...document.querySelectorAll('main *')].filter(e=>!e.closest('svg')&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.className+e.textContent.slice(0,20))]"),[False,[]])
         if z==1: x.screenshot(path=str(SHOTS/f'31_{w}.png'),full_page=w<800)
-    for w,z in((360,1),(360,1.5),(768,1.5),(1366,1)): # 나누기 단추가 하나도 숨지 않는다
+    for w,z in((1024,1.3),(1366,1)): # 고를 구분이 빠지지 않는다
         x=page(dict(D,set=dict(size=z)),w,800);x.click('nav [data-v=tx]')
-        for io in 'io': x.evaluate("v=>{pk.clear();A.ts({v})}",io);eq(f'단추 다 보임 {w} {z} {io}',x.evaluate("()=>{const p=$('.pkm').getBoundingClientRect(),B=$$('.pkm button').map(b=>b.getBoundingClientRect());return[B.length,B.every(r=>r.left>=0&&r.right<=Math.min(innerWidth,p.right)+1)]}"),[5 if io=='i' else 4,True])
+        for io in 'io': x.evaluate("v=>{pm=true;pk.clear();ta='ba';A.ts({v})}",io);x.locator('.rows tbody .pk input').first.click();eq(f'구분 다 나옴 {w} {z} {io}',cats(x),['사업 수입','개인 수입','내 통장에서 옮김','빌린 돈','환불받은 돈'] if io=='i' else ['사업 지출','개인 지출','내 통장으로 옮김','빚 갚은 돈','카드값','십일조'])
     eq('화면 오류',er,[]);b.close()
 print('통과',R[0],'실패',R[1])

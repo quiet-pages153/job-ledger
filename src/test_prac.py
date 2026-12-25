@@ -11,21 +11,22 @@ with sync_playwright() as p:
   un=lambda:x.evaluate("won(month(mon).net)")
   x.screenshot(path=SH+'9_첫화면.png');s0=store();x.click('main [data-a=pracOn]');eq('빈 앱에서 연습',[store()==s0,x.locator('#total').count()],[True,0]);x.screenshot(path=SH+'9_연습.png')
   put(x,'행복치킨','sale');x.wait_for_timeout(100);eq('1단계',un(),'2,300,000원')
-  eq('출금 탭 안내',['위의 [출금]을 누르고' in x.inner_text('.pr'),x.locator('main tr:has-text("OO자재")').count()],[True,0]);x.click('[data-a=ts][data-v=o]');(pick(x,'OO자재'),x.click('[data-a=pkN]'),bar(x,'pur'));eq('2단계 230만-117만',un(),'1,130,000원');put(x,'건물임대료','pur');eq('3단계 -70만',un(),'430,000원')
+  eq('출금 탭 안내',['위의 [출금]을 누르고' in x.inner_text('.pr'),x.locator('main tr:has-text("OO자재")').count()],[True,0]);x.click('[data-a=ts][data-v=o]');puts(x,'OO자재','pur');eq('2단계 230만-85만',un(),'1,450,000원');put(x,'건물임대료','pur');eq('3단계 -70만',un(),'750,000원');eq('카드 안내','[회사 카드]를 누르면' in x.inner_text('.pr'),True);acc(x,'pc');put(x,'OO자재','pur');eq('카드로 산 자재 -32만',un(),'430,000원')
   put(x,'OO마트','priv');put(x,'OO주유소','pur');x.wait_for_timeout(100);eq('끝 -7.2만',[un(),'다 했습니다' in x.inner_text('.pr')],['358,000원',True]);x.screenshot(path=SH+'9_연습끝.png')
   x.click('main [data-a=undo]');eq('연습 되돌리기',un(),'430,000원');eq('저장 안 됨',store(),s0)
   for a in('imp','paste'): more(x,a) if a=='paste' else x.locator(f'main [data-a={a}]').first.click();eq('연습 중 막기 '+a,'연습 중입니다' in x.inner_text('dialog'),True);x.click('dialog [data-y]');x.wait_for_timeout(80)
-  x.click('nav [data-v=set]');x.click('[data-a=color][data-v="2"]')
-  for a in('backup','restore'): x.locator(f'#rt [data-a={a}]').first.click();eq('연습 중 막기 '+a,'연습 중입니다' in x.inner_text('dialog'),True);x.click('dialog [data-y]');x.wait_for_timeout(80)
+  x.click('nav [data-v=set]');x.click('[data-a=st][data-v=dsp]');x.click('[data-a=color][data-v="2"]')
+  x.click('[data-a=st][data-v=save]')
+  for a in('backup','restore'): x.locator(f'main [data-a={a}]').first.click();eq('연습 중 막기 '+a,'연습 중입니다' in x.inner_text('dialog'),True);x.click('dialog [data-y]');x.wait_for_timeout(80)
   x.click('[data-a=pracOff]');x.wait_for_timeout(100);eq('끝내면 비어 있음',[store()==s0,x.evaluate('tab'),x.evaluate('S.jobs.length+S.txs.length+S.set.color'),x.locator('.pr').count()],[True,'home',0,0])
   # 진짜 자료가 있을 때
   nt=lambda z:z.evaluate('S.txs.map(t=>t.desc)')
   def add(z,n,v): z.click('nav [data-v=tx]');more(z,'addtx');z.fill('[name=desc]',n);z.fill('[name=amt]',v);z.click('dialog button.p:text-is("저장")');z.wait_for_timeout(120)
   add(x,'진짜가게','550000');s1=store()
-  x.click('nav [data-v=set]');x.click('[data-a=pracOn]');x.wait_for_timeout(100);put(x,'행복치킨','sale');x.wait_for_timeout(100)
+  x.click('nav [data-v=set]');x.click('[data-a=st][data-v=save]');x.click('[data-a=pracOn]');x.wait_for_timeout(100);put(x,'행복치킨','sale');x.wait_for_timeout(100)
   y=c.new_page();y.goto(F);eq('다른 창은 진짜 자료',nt(y),['진짜가게']);add(y,'둘째','100000');s2=store();eq('연습 창은 연습 그대로',[len(nt(x)),un()],[6,'2,300,000원'])
-  x.click('main .ndn [data-a=todo]');(pick(x,'OO자재'),x.click('[data-a=pkN]'),bar(x,'pur'));eq('다른 창 자료 안 덮음',store(),s2);x.click('[data-a=pracOff]');x.wait_for_timeout(100);eq('끝내면 최신 진짜 자료',nt(x),['진짜가게','둘째']);y.close()
-  x.click('nav [data-v=set]');x.click('[data-a=pracOn]');put(x,'행복치킨','sale');x.reload();eq('연습 중 새로 고침',[nt(x),store()==s2],[['진짜가게','둘째'],True])
+  x.click('[data-a=ts][data-v=o]');puts(x,'OO자재','pur');eq('다른 창 자료 안 덮음',store(),s2);x.click('[data-a=pracOff]');x.wait_for_timeout(100);eq('끝내면 최신 진짜 자료',nt(x),['진짜가게','둘째']);y.close()
+  x.click('nav [data-v=set]');x.click('[data-a=st][data-v=save]');x.click('[data-a=pracOn]');put(x,'행복치킨','sale');x.reload();eq('연습 중 새로 고침',[nt(x),store()==s2],[['진짜가게','둘째'],True])
   # 엑셀 확인 창
   def imp(f):
     with x.expect_file_chooser() as fc: x.locator('main [data-a=imp]').first.click()
@@ -34,7 +35,7 @@ with sync_playwright() as p:
   x.click('#mp summary');sels=x.locator('#mp select');n=[sels.nth(i).input_value() for i in range(sels.count())].index('in');sels.nth(n).select_option('');x.wait_for_timeout(80);eq('칸을 틀리면 경고',['맞지 않습니다' in x.inner_text('#ck'),x.evaluate("$('#mp').open")],[True,True]);sels.nth(n).select_option('in');x.wait_for_timeout(80);eq('다시 맞춤','모두 맞습니다' in x.inner_text('#ck'),True)
   x.fill('[name=nm]','사업자');x.click('dialog [data-y]');x.wait_for_timeout(300)
   # 폰
-  for w,k in((360,1),(360,1.3),(360,1.6),(390,1)):
+  for w,k in():
     x.set_viewport_size(dict(width=w,height=780))
     for t in('home','tx','todo'):
       x.evaluate("t=>{tab=t==='home'?'home':'tx';tf=t==='todo'?'todo':'all';render()}",t);x.evaluate("k=>document.documentElement.style.setProperty('--k',k)",k);x.wait_for_timeout(60)

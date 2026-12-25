@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 SRC=pathlib.Path(__file__).resolve().parent;OUT=pathlib.Path(tempfile.gettempdir())/'job-ledger-test'/'결과';OUT.mkdir(parents=True,exist_ok=True)
 # 화면 점검은 PC만(390은 휴대폰이라 뺌)
 USE=['test_use a','test_use b','test_use c']
-ALL=['test_mix 0 15','test_mix 15 30','test_mix 30 45','test_app','test_money 0 2','test_money 3 5','test_money 6 8','test_money 9 10','test_my 0 30','test_my 30 60','test_xls 1','test_xls 2','test_side','test_grid','test_new35','test_new34','test_new33','test_new32','test_new31','test_new30','test_new29','test_stay 1366','test_stay 1024','test_prac','test_pay','test_month','test_pwa']
+ALL=['test_mix 0 15','test_mix 15 30','test_mix 30 45','test_app','test_money 0 2','test_money 3 5','test_money 6 8','test_money 9 10','test_my 0 30','test_my 30 60','test_xls 1','test_xls 2','test_side','test_grid','test_new36','test_new35','test_new34','test_new33','test_new32','test_new31','test_new30','test_new29','test_stay 1366','test_stay 1024','test_prac','test_pay','test_month','test_pwa']
 def run(t):
     a=t.split();s=time.time();f=OUT/(t.replace(' ','_')+'.txt');e=dict(os.environ,PYTHONIOENCODING='utf-8',PYTHONPATH=str(SRC/'시험자료'/'pylib'))
     try: r=subprocess.run([sys.executable,str(SRC/(a[0]+'.py')),*a[1:]],cwd=SRC.parent,env=e,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=420);o,c=r.stdout.decode('utf-8','replace'),r.returncode

@@ -33,7 +33,7 @@ with sync_playwright() as p:
   # 자세히 고치는 창
   x=start([T],'2026-12-11');row(x,'최OO').locator('.who').click();x.select_option('#c','sale');btn(x,'저장');btn(x,'취소');eq('자세히 창 취소',R12(x),[2750000,'0원']);btn(x,'저장');btn(x,'같은 돈입니다');eq('자세히 창 연결',R12(x),[2750000,'0원'])
   # 확정 전 안내
-  x.click('nav [data-v=biz]');eq('확정 전 안내','빠진 금액' in x.inner_text('.q6l'),True);x.evaluate("S.txs.forEach(t=>t.cat=t.cat||'priv');render()");eq('다 나누면 안내 없음','빠진 금액' in x.inner_text('.q6l'),False);x.click('nav [data-v=tx]')
+  x.click('nav [data-v=biz]');eq('확정 전 안내','아직 안 넣음' in x.inner_text('.q6l .net'),True);x.evaluate("S.txs.forEach(t=>t.cat=t.cat||'priv');render()");eq('다 나누면 안내 없음','아직 안 넣음' in x.inner_text('.q6l .net'),False);x.click('nav [data-v=tx]')
   # 계좌번호가 없는 엑셀을 겹치게 넣기
   import openpyxl
   def bk(f,rows):

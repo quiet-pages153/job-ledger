@@ -35,11 +35,11 @@ with sync_playwright() as p:
   b=fix(p.chromium.launch(),old=True);x=b.new_page(viewport=dict(width=1897,height=912));x.set_default_timeout(6000);x.on('pageerror',lambda e:print('오류',e));x.goto(F);n=[0]
   def ck(l): l.click();n[0]+=1;x.wait_for_timeout(30)
   def pick(name,c):
-      l=x.locator(f'main tr[data-a=pkR]:has(.who:text-is("{name}")):has(.c0)')
+      l=x.locator(f'main tr.u0:has(.who:text-is("{name}"))')
       if not l.count(): return
       ck(l.first.locator('.pk input'))
       if x.locator('[data-a=pkN]').count(): ck(x.locator('[data-a=pkN]'))
-      ck(x.locator(f'.pkm [data-c={c}]'));[ck(x.locator('dialog [data-y]').last) for _ in range(x.locator('dialog').count())]
+      x.select_option('[data-s=pkC]',c);n[0]+=2;x.wait_for_timeout(30);[ck(x.locator('dialog [data-y]').last) for _ in range(x.locator('dialog').count())]
   for m in(10,11,12):
     n[0]=0;x.click('nav [data-v=tx]')
     with x.expect_file_chooser() as fc: x.locator('main [data-a=imp]').first.click()
@@ -51,20 +51,19 @@ with sync_playwright() as p:
     if x.locator('[data-a=dup]').count(): ck(x.locator('[data-a=dup]'));ck(x.locator('dialog [data-y]'));x.wait_for_timeout(100)
     only(x,'todo')
     if x.locator('[data-a=guess]').count(): ck(x.locator('[data-a=guess]'));[ck(e) for e in x.locator('.gl label:has-text("주유소") input').all()];ck(x.locator('dialog [data-y]'));x.wait_for_timeout(100)
-    pick('주유소SK','priv')
+    only(x,'todo');pick('주유소SK','priv')
     for f in FAM:
       pick(f,'priv')
     for q in BUY: pick(q,'pur')
-    for q in COST: pick(q,'pur')
+    for q in COST+['국민건강보험','국민연금공단']: pick(q,'pur')
+    pick('은혜교회 헌금','tithe');pick('예금이자','priv')
     for io,c in(('i','sale'),('o','priv')):
       if not x.evaluate("io=>S.txs.some(t=>!t.cat&&sideOf(t)===io)",io): continue
-      only(x,'todo');ck(x.locator('.pkb>.pk input'))
-      if x.locator(f'[data-a=pkI][data-v={io}]').count(): ck(x.locator(f'[data-a=pkI][data-v={io}]'))
-      ck(x.locator(f'.pkm [data-c={c}]'));x.wait_for_timeout(200)
-    rest=[r.replace('\n',' ').replace('\t',' ')[:70] for r in x.locator('main tbody tr:has(.c0)').all_inner_texts()]
+      only(x,'todo');ck(x.locator('.rows thead .pk input'));side(x,io);x.select_option('[data-s=pkC]',c);n[0]+=2;x.wait_for_timeout(200)
+    rest=[r.replace('\n',' ').replace('\t',' ')[:70] for r in x.locator('main tbody tr.u0').all_inner_texts()]
     a=x.evaluate(f"month('2026-{m:02}')");tr=T[m][0]
     print(f'{m}월 거래 {T[m][1]}건 | 물어본 줄 {left0} | 화면 높이 {H} | 클릭 {n[0]}번 | 남은 것 {rest[:4]}')
-    tr['co']=tr['buy']+tr['cost']
+    tr['co']=tr['buy']+tr['cost']+tr['ins'];tr['ins']=0
     for k,j in(('inn','inn'),('co','co'),('ins','ins'),('tithe','tpaid')):
-      if tr[k]!=a[j]: print('   합계 다름',k,'정답',tr[k],'앱',a[j])
+      if tr[k]!=a[j]: print('실패 합계 다름',k,'정답',tr[k],'앱',a[j])
     x.screenshot(path=f'{U}{m}_끝.png',full_page=True)

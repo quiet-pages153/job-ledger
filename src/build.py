@@ -1,11 +1,13 @@
 """python src/build.py -> 맨 위 폴더(깃허브에 올릴 파일), 자료/심플장부_vN.html(더블클릭용). 버전은 V 한 곳만 고친다."""
-import base64,pathlib,json
-V='35';APP='job-ledger'
+import base64,pathlib,json,re
+V='36';APP='job-ledger'
 R=pathlib.Path(__file__).resolve().parent;D=R.parent;L=R/'lib';Z=D/'자료';Z.mkdir(exist_ok=True)
 put=lambda f,t:f.write_text(t,encoding='utf-8',newline='\n')
 rd=lambda f:(R/f).read_text(encoding='utf-8')
 font=base64.b64encode((L/'SUIT-Variable.woff2').read_bytes()).decode()
 lib=(L/'xlsx.full.min.js').read_text(encoding='utf-8').replace('</script','<\\/script')
+# 새 모양(ui.css)의 10px 이상 치수에 글씨 크기 설정을 곱한다. 화면 폭 조건(@media)은 그대로 둔다
+kpx=lambda t:'\n'.join((m.group(1)+re.sub(r'(?<![\w.#])(\d{2,3})px',r'calc(\1px*var(--k))',m.group(2))) for l in t.split('\n') for m in[re.match(r'((?:@media\([^)]*\)\{)?)(.*)',l,re.S)])
 note=rd('notes.txt').strip()
 def page(web):
     csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:"+(" 'self'" if web else '')+"; font-src data:; connect-src "+("'self'; manifest-src 'self'; worker-src 'self'" if web else "'none'")+"; form-action 'none'"
@@ -15,7 +17,7 @@ def page(web):
 <meta http-equiv="Content-Security-Policy" content="{csp}">{link}
 <!-- 글꼴 SUIT (SIL Open Font License 1.1), 엑셀 읽기 SheetJS (Apache License 2.0) -->
 <style>@font-face{{font-family:S;src:url(data:font/woff2;base64,{font}) format("woff2");font-weight:100 900}}
-{rd('style.css')}</style></head><body><div class="x"><aside id="side"></aside><main id="main"></main><section id="rt" class="rt" aria-label="정산과 고른 내용"></section></div><div id="toast" role="status" hidden></div>
+{rd('style.css')}{kpx(rd('ui.css'))}</style></head><body><div class="x"><aside id="side"></aside><main id="main"></main><section id="rt" class="rt" aria-label="정산과 고른 내용"></section></div><div id="toast" role="status" hidden></div>
 <script>{lib}</script><script>
 {js}</script></body></html>'''
 put(Z/f'심플장부_v{V}.html',page(0));put(D/'index.html',page(1))

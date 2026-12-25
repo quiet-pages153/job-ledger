@@ -26,15 +26,15 @@ with sync_playwright() as p:
   cell(x,1,2).click();x.keyboard.type('1,870,000원');K(x,'Tab');eq('합계 줄',x.inner_text('.gs').split(),['3건','총금액','5,170,000','계약·선수금','1,000,000','미수금','4,170,000']);save(x)
   eq('저장',J(x),[['행복치킨','전면 간판',3300000,2,'2026-12-10','','',[['2026-12-05',1000000]]],['바른약국','전면 간판',1870000,0,'','','',[]],['소담카페','',None,0,'','','',[]]]);eq('미수금',x.inner_text('#total'),'4,170,000원');eq('12월 매출',x.evaluate("month('2026-12').inn"),1000000)
   # 되돌리기 한 번에 세 건
-  eq('단추 옆 글',x.inner_text('.um'),'작업 3건을 등록했습니다');K(x,'Control+z');x.wait_for_timeout(50);eq('Ctrl+Z',[len(S(x)['jobs']),x.locator('[data-a=undo]').is_disabled()],[0,True]);K(x,'Control+y');x.wait_for_timeout(50);eq('Ctrl+Y',len(S(x)['jobs']),3)
+  eq('단추 옆 글',x.inner_text('.um'),'작업 3건을 등록했습니다');K(x,'Control+z');x.wait_for_timeout(50);eq('Ctrl+Z',[len(S(x)['jobs']),not x.locator('[data-a=undo]:not([disabled])').count()],[0,True]);K(x,'Control+y');x.wait_for_timeout(50);eq('Ctrl+Y',len(S(x)['jobs']),3)
   # 2. 여러 번 되돌리기, 새로 바꾸면 다시 하기는 사라짐, 설정은 그대로
-  for i in range(12): x.evaluate("i=>commit(()=>S.jobs[0].memo='m'+i,'바꿈'+i)",i)
+  for i in range(55): x.evaluate("i=>commit(()=>S.jobs[0].memo='m'+i,'바꿈'+i)",i)
   x.evaluate("setS('size',1.1)")
   n=0
-  while not x.locator('[data-a=undo]').is_disabled(): x.click('[data-a=undo]');n+=1
-  eq('10번까지',[n,S(x)['jobs'][0]['memo'],S(x)['set']['size']],[10,'m1',1.1]);x.click('[data-a=redo]');eq('다시 하기',[S(x)['jobs'][0]['memo'],x.inner_text('.um')],['m2','다시 함: 바꿈2']);x.evaluate("commit(()=>S.jobs[0].memo='새','새로')");eq('새로 바꾸면 다시 하기 없음',x.locator('[data-a=redo]').count(),0);x.evaluate("setS('size',1)")
+  while x.locator('[data-a=undo]:not([disabled])').count(): x.click('[data-a=undo]');n+=1
+  eq('50번까지',[n,S(x)['jobs'][0]['memo'],S(x)['set']['size']],[50,'m4',1.1]);x.click('[data-a=redo]');eq('다시 하기',[S(x)['jobs'][0]['memo'],x.inner_text('.um')],['m5','다시 함: 바꿈5']);x.evaluate("commit(()=>S.jobs[0].memo='새','새로')");eq('새로 바꾸면 다시 하기 없음',x.locator('[data-a=redo]').count(),0);x.evaluate("setS('size',1)")
   x.click('nav [data-v=tab]');x.focus('#q');x.keyboard.type('행복');K(x,'Control+z');eq('찾기 칸에서는 자료를 안 되돌림',S(x)['jobs'][0]['memo'],'새');x.fill('#q','')
-  x.keyboard.press('Escape');x.locator('h1').click();x.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'ㅋ',code:'KeyZ',ctrlKey:true,bubbles:true}))");x.wait_for_timeout(50);eq('한글 상태 Ctrl+Z',S(x)['jobs'][0]['memo'],'m2')
+  x.keyboard.press('Escape');x.locator('h1').click();x.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'ㅋ',code:'KeyZ',ctrlKey:true,bubbles:true}))");x.wait_for_timeout(50);eq('한글 상태 Ctrl+Z',S(x)['jobs'][0]['memo'],'m5')
   # 3. 엑셀 표 붙여넣기: 제목 줄, 다른 순서, 안 쓰는 칸, 합계 줄, 칸 안 줄바꿈
   x=page();opn(x);t='번호\t시공일\t업체명\t연락처\t금액\t입금액\t입금일\t품목\t비고\t진행상황\n1\t12월 1일\t가나상회\t\t1,500,000\t500,000\t11/28\t돌출\t"두 줄\n메모"\t시공 완료\n\n2\t2027-01-05\t다라치과\t\t200만원\t-\t\tLED\t\t제작중\n3\t\t마바슈퍼\t\t\t\t\t현수막\t\t보류\n\t\t합계\t\t3,500,000\t\t\t\t\t\r\n'
   x.evaluate(PASTE,[0,0,t]);eq('제목 줄로 맞춤',[val(x,i) for i in range(4)],[['가나상회','돌출','1,500,000','500,000','2026-11-28','2','2026-12-01','','두 줄 메모'],['다라치과','LED','2,000,000','','','1','2027-01-05','',''],['마바슈퍼','현수막','','','','','','',''],['']*9])
@@ -57,14 +57,7 @@ with sync_playwright() as p:
   tx=lambda i,acc,day,n,o,q=0,cat='':dict(id=f'g{i}',acc=acc,date='2026-12-'+day,time='',desc=n,memo='',out=o,key='',apv='',cat=cat,job='',nox=0,**{'in':q})
   g=dict(v=1,rules={},fmts={},mine=[],set={},accs=[dict(id='b',name='국민',bank='국민은행',last4='1111',type='bank'),dict(id='e',name='토스',bank='토스뱅크',last4='2222',type='bank'),dict(id='c',name='카드',bank='롯데카드',last4='3333',type='card')],jobs=[dict(id='j1',client='소담카페',work='',amount=420000,stage=2,site='2026-12-01',pays=[])],
     txs=[tx(1,'b','02','하나아크릴',100000),tx(2,'b','03','한국전력공사',50000),tx(3,'c','04','GS25 성수',7000),tx(4,'c','05','GS25 성수',3000),tx(5,'b','06','롯데카드',200000),tx(6,'b','06','현대카드',90000),tx(7,'c','07','쿠팡',30000),tx(8,'b','08','(주)소담카페',0,420000),tx(9,'b','09','김대표',500000),tx(10,'e','09','김대표',0,500000),tx(11,'b','10','모르는손님',0,420000),tx(12,'b','11','은혜교회',70000),tx(13,'b','12','국민건강보험',60000),tx(14,'b','13','약국 간판',10000)])
-  x=page(d=g);x.click('nav [data-v=tx]');only(x,'todo');x.click('[data-a=dup]');eq('두 번 센 돈 먼저',sorted(x.locator('dialog label b').all_inner_texts()),['12월 6일 롯데카드','12월 9일 김대표']);x.click('dialog [data-y]');x.wait_for_timeout(100);eq('추천 단추',x.inner_text('.gsn b'),'7건');x.click('[data-a=guess]');x.locator('.gl label:has-text("한국전력공사") input').click();eq('체크를 빼면 줄어듦',x.inner_text('dialog [data-y]'),'6건 넣기');x.screenshot(path=SH+'3.png');x.click('dialog [data-y]');x.wait_for_timeout(100)
-  eq('추천 결과',{t['id']:t['cat'] for t in S(x)['txs']},dict(g1='buy',g2='',g3='priv',g4='priv',g5='skip',g6='',g7='',g8='sale',g9='skip',g10='skip',g11='',g12='tithe',g13='ins',g14=''))
-  eq('추천 뒤 금액',[x.inner_text('#total'),x.evaluate("(a=>[a.inn,a.buy,a.exp,a.tpaid])(month('2026-12'))"),x.inner_text('.um')],['0원',[420000,100000,60000,70000],'추천 6건을 넣었습니다']);x.locator('h1').click();K(x,'Control+z');x.wait_for_timeout(60);eq('추천도 한 번에 되돌림',[sum(not t['cat'] for t in S(x)['txs']),S(x)['rules'],x.inner_text('#total')],[11,{},'420,000원'])
-  for w in(360,1100):
-    for z in(1,1.3,1.6):
-      x=page(d=g);x.set_viewport_size(dict(width=w,height=780));x.evaluate("z=>{S.set.size=z;render()}",z);x.click('nav [data-v=tx]');only(x,'todo');x.click('[data-a=dup]');x.click('dialog [data-y]');x.wait_for_timeout(80);x.click('[data-a=guess]')
-      eq(f'추천 창 {w} {z}',x.evaluate("[...document.querySelectorAll('.gl label')].filter(l=>{const r=l.getBoundingClientRect(),n=l.querySelector('.gn').getBoundingClientRect(),v=l.querySelector('.gv').getBoundingClientRect(),g=l.querySelector('.g').getBoundingClientRect();return g.right>r.right+1||(n.right>v.left+1&&n.bottom>v.top+1)||n.width<70}).length"),0)
-      x.click('dialog [data-y]');x.wait_for_timeout(60);r=x.evaluate("(b=>[b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight,document.documentElement.scrollWidth<=innerWidth])(document.querySelector('main [data-a=undo]').getBoundingClientRect())");eq(f'되돌리기 단추가 화면 안 {w} {z}',r,[True,True])
+  x=page(d=g);x.click('nav [data-v=tx]');only(x,'todo');x.click('[data-a=dup]');eq('두 번 센 돈 먼저',sorted(x.locator('dialog label b').all_inner_texts()),['12월 6일 롯데카드','12월 9일 김대표']);x.click('dialog [data-y]');x.wait_for_timeout(100);eq('짐작',x.evaluate("()=>{GS=null;return Object.fromEntries(S.txs.filter(t=>!t.cat).map(t=>[t.id,guessCat(t)]))}"),dict(g1='pur',g2='pur',g3='priv',g4='priv',g6='',g7='',g8='',g11='',g12='tithe',g13='ins',g14=''))
   # 카드·통장 엑셀: 이름 미리 채움, 다음 달에도 같은 카드, 파일 여러 개를 한 번에 되돌림
   import openpyxl
   def wb(f,R): w=openpyxl.Workbook();s=w.active;[s.append(q) for q in R];w.save(TMP/f);return str(TMP/f)
@@ -75,7 +68,7 @@ with sync_playwright() as p:
     fc.value.set_files(list(F));x.wait_for_timeout(400);n=0
     while x.locator('dialog [data-y]').count() and n<5: x.locator('dialog [data-y]').last.click();n+=1;x.wait_for_timeout(300)
     return n
-  x=page();eq('이름을 안 적어도 넣어짐',[imp(card('롯데카드_11.xlsx','11'),bk('국민_11.xlsx','11')),[[a['name'],a['bank'],a['last4']] for a in S(x)['accs']]],[2,[['롯데카드','롯데카드','3333'],['국민은행','국민은행','6677']]]);x.click('[data-a=undo]');x.wait_for_timeout(60);eq('두 파일을 한 번에 되돌림',[len(S(x)['txs']),x.locator('[data-a=undo]').is_disabled()],[0,True]);x.click('[data-a=redo]')
+  x=page();eq('이름을 안 적어도 넣어짐',[imp(card('롯데카드_11.xlsx','11'),bk('국민_11.xlsx','11')),[[a['name'],a['bank'],a['last4']] for a in S(x)['accs']]],[2,[['롯데카드','롯데카드','3333'],['국민은행','국민은행','6677']]]);x.click('[data-a=undo]');x.wait_for_timeout(60);eq('두 파일을 한 번에 되돌림',[len(S(x)['txs']),not x.locator('[data-a=undo]:not([disabled])').count()],[0,True]);x.click('[data-a=redo]')
   eq('다음 달은 묻지 않고 같은 카드에',[imp(card('롯데카드_12.xlsx','12'),bk('국민_12.xlsx','12')),len(S(x)['accs']),len(S(x)['txs'])],[0,2,8]);eq('다른 카드는 따로',[imp(card('롯데카드_b.xlsx','10','본인 4444')),[a['name'] for a in S(x)['accs']]],[1,['롯데카드','국민은행','롯데카드 4444']])
   # 6. 입금자명: 계약금·선수금·잔금이 저절로 연결된다
   def seed(jobs,txs=[],rules={}): return dict(g,jobs=[dict(dict(id=f'p{i}',work='',memo='',stage=2,site='2026-12-01',created='2026-12-01',pays=[]),**j) for i,j in enumerate(jobs)],txs=txs,rules=rules)
@@ -100,13 +93,12 @@ with sync_playwright() as p:
   eq('업무일지 인쇄',pr(),[[230,['합계 230건',f'{sum(1000+i for i in range(230)):,}','0',f'{sum(1000+i for i in range(230)):,}',''],0],False,'']);x.click('nav [data-v=tx]');only(x,'all');eq('거래내역 인쇄',pr()[0][:2],[14,['합계 14건','1,340,000','1,120,000','']]);x.click('nav [data-v=ti]');eq('십일조 인쇄',pr()[0][2],0);x.click('nav [data-v=an]');eq('분석은 도표 그대로',pr(),[None,False,''])
   # 8. 위쪽 정산: 세 화면에 한 번씩, 큰 금액도 안 잘림
   big=dict(g,jobs=[dict(id='h',client='큰곳',work='간판',memo='',stage=2,site='2026-12-01',amount=92000000,pays=[])],txs=[tx(1,'b','05','큰곳',0,88000000,'sale'),tx(2,'b','06','자재',90000000,0,'buy')])
-  for w in(360,1100,1440):
+  for w in(1100,1366,1440):
     x=page(w,800,d=big)
-    for t in('tab','cal','an'):
-      x.evaluate("t=>{tab=t;tf='all';mon='2026-12';render()}",t);eq(f'정산 {w} {t}',x.evaluate("()=>[document.querySelectorAll('.bd').length,...['.bi>b','.bo>b','.bn>b'].map(k=>document.querySelector('.bd '+k).textContent),[...document.querySelectorAll('.bd b,#total,main td.r')].filter(e=>e.scrollWidth>e.clientWidth+1).length,document.documentElement.scrollWidth<=innerWidth]"),[1,'88,000,000원','90,000,000원','-2,000,000원',0,True])
+    x.evaluate("()=>{tab='home';mon='2026-12';render()}");eq(f'정산 {w}',x.evaluate("()=>[document.querySelectorAll('.net').length,[...document.querySelectorAll('.net b')].map(e=>e.textContent),[...document.querySelectorAll('.net b,#total,main td.r')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').length,document.documentElement.scrollWidth<=innerWidth]"),[1,['88,000,000','90,000,000','-2,000,000원'],0,True])
   # 5. 300줄, 화면 폭
   x=page();opn(x);x.evaluate(PASTE,[0,0,'\n'.join(f'가게{i}\t일\t{i*1000}' for i in range(1,311))]);eq('300줄까지',['10줄은' in x.inner_text('.gi'),x.locator('.gs b').first.inner_text()],[True,'300건']);save(x);eq('300건 저장',[len(S(x)['jobs']),x.evaluate('sum(S.jobs,j=>j.amount)')],[300,45150000])
-  for w,h in((360,740),(1100,700),(1440,850)):
+  for w,h in((1100,700),(1440,850)):
     for k in(1,1.3,1.6):
       x=page(w,h)
       for tab in('tab','cal','tx','an','ti','my','set'):
