@@ -125,7 +125,8 @@ const memoT=t=>[h(t.memo),mvN(t),t.job?h(job(t.job)?.client)+' 작업에서 받�
 /* 순수익 옆 괄호: 짐작한 것과 뺀 것을 늘 함께 말한다 */
 /* 짐작이나 모르는 거래가 남아 있으면 아직 확정이 아니다 */
 const netL=(k=mon)=>S.txs.some(t=>opn(t)&&t.date.startsWith(k))?'예상 순수익':'순수익';
-function part(f=()=>1,k=mon,x=''){let g=0,u=0,vi=0,vo=0;for(const t of S.txs)if(t.date.startsWith(k)&&f(t)){if(!t.cat){u++;const x=t.in-t.out;x>0?vi+=x:vo-=x}else if(t.g)g++}const L=[x,g?`짐작 ${g}건 포함`:'',u?`모르는 ${u}건은 아직 안 넣음: ${[vi?`입금 ${won(vi)}`:'',vo?`출금 ${won(vo)}`:''].filter(Boolean).join(', ')}`:''].filter(Boolean);return`<span class="pq${u?' q1':''}">${u?'':'('}${L.join(', ')||'모두 정리했습니다'}${u?'':')'}</span>`}
+function partV(f=()=>1,k=mon){let g=0,u=0,vi=0,vo=0;for(const t of S.txs)if(t.date.startsWith(k)&&f(t)){if(!t.cat){u++;const x=t.in-t.out;x>0?vi+=x:vo-=x}else if(t.g)g++}return{g,u,vi,vo}}
+function part(f=()=>1,k=mon,x=''){const{g,u,vi,vo}=partV(f,k),L=[x,g?`짐작 ${g}건 포함`:'',u?`모르는 ${u}건은 아직 안 넣음: ${[vi?`입금 ${won(vi)}`:'',vo?`출금 ${won(vo)}`:''].filter(Boolean).join(', ')}`:''].filter(Boolean);return`<span class="pq${u?' q1':''}">${u?'':'('}${L.join(', ')||'모두 정리했습니다'}${u?'':')'}</span>`}
 const MON2='<button data-a="mon" data-v="-1">이전</button><button data-a="mon" data-v="1">다음</button>',impB=()=>`<button data-a="imp">${ic('up',17)}엑셀 불러오기</button>`,
   tabs=(L,on,a,l='',c='')=>`<div class="tbs ${c}" role="group" aria-label="${l}">${L.map(([v,n])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${v===on}">${n}</button>`).join('')}</div>`,
   netB=v=>`<b data-m="net" class="${v<0?'cr':''}">${won(v)}</b>${v<0?'<span class="cr">적자</span>':''}`;
